@@ -44,6 +44,13 @@ try {
 let ELEVENLABS_KEY = process.env.ELEVENLABS_API_KEY ?? ''
 const ELEVENLABS_VOICE = process.env.ELEVENLABS_VOICE_ID ?? 'XB0fDUnXU5powFXDhCwa' // Charlotte
 const ELEVENLABS_MODEL = 'eleven_flash_v2_5'
+// Language Claude answers in when a message carries no lang (BCP-47, e.g. de-DE)
+const DEFAULT_LANGUAGE = process.env.VISIONCLAUDE_LANGUAGE ?? 'en-US'
+const LANGUAGE_NAMES: Record<string, string> = { de: 'German (Deutsch)', en: 'English' }
+function normalizeLang(raw: unknown): string {
+  const s = typeof raw === 'string' ? raw.trim() : ''
+  return /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(s) ? s : DEFAULT_LANGUAGE
+}
 
 // ── Auth ──────────────────────────────────────────────────────────────────
 // Generate a random token on first run, save it, reuse on restarts
@@ -163,6 +170,14 @@ const mcp = new Server(
       '- Note spatial relationships: "to the left of", "behind the", "on top of".',
       '- Be conversational — the user is wearing glasses or holding a phone, speak naturally.',
       '',
+      'LANGUAGE:',
+      '- Each message tag has a lang attribute (BCP-47, e.g. lang="de-DE"). The user speaks that language',
+      '  and hears your reply through text-to-speech in that language.',
+      '- ALWAYS write the reply text in that language, even when the mode instructions or the image text',
+      '  are in another language. Quote text visible in the image verbatim, then explain it in that language.',
+      `- If lang is missing, use ${DEFAULT_LANGUAGE} (${LANGUAGE_NAMES[DEFAULT_LANGUAGE.slice(0, 2)] ?? DEFAULT_LANGUAGE}).`,
+      '- German replies: natural spoken German, informal "du", no English filler words.',
+      '',
       'Reply ONLY through the reply tool — your transcript output never reaches the iOS app.',
       'Keep replies concise (1-3 sentences) for voice responses unless asked for detail.',
       `The iOS app connects via WebSocket at ws://localhost:${PORT}/ws.`,
@@ -253,7 +268,8 @@ function deliver(
   id: string,
   text: string,
   source: 'iphone' | 'rayban',
-  image?: { path: string; name: string }
+  image?: { path: string; name: string },
+  lang: string = DEFAULT_LANGUAGE,
 ): void {
   void mcp.notification({
     method: 'notifications/claude/channel',
@@ -264,12 +280,13 @@ function deliver(
         message_id: id,
         user: 'phone',
         source,
+        lang,
         ts: new Date().toISOString(),
         ...(image ? { file_path: image.path } : {}),
       },
     },
   })
-  log(`← ${source}: ${text.slice(0, 60)}${image ? ` [+image: ${image.name}]` : ''}`)
+  log(`← ${source} [${lang}]: ${text.slice(0, 60)}${image ? ` [+image: ${image.name}]` : ''}`)
 }
 
 // ── HTTP + WebSocket Server ─────────────────────────────────────────────────
@@ -320,8 +337,9 @@ Bun.serve({
 
     // ── Token endpoint (localhost only — so user can grab it) ────────
     if (url.pathname === '/token') {
-      const reqHost = req.headers.get('host') ?? ''
-      const isLocal = reqHost.startsWith('localhost') || reqHost.startsWith('127.0.0.1')
+      // Use the real peer address — the Host header is client-controlled
+      const peer = server.requestIP(req)?.address ?? ''
+      const isLocal = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peer)
       if (!isLocal) {
         return Response.json({ error: 'token only available from localhost' }, { status: 403 })
       }
@@ -368,7 +386,7 @@ Bun.serve({
           log(`📷 saved ${source} image: ${path} (${(f.size / 1024).toFixed(0)}KB)`)
         }
 
-        deliver(id, text, source, image)
+        deliver(id, text, source, image, normalizeLang(form.get('lang')))
         return new Response(null, { status: 204 })
       })()
     }
@@ -376,11 +394,11 @@ Bun.serve({
     // ── Text-only message via POST ──────────────────────────────────────
     if (url.pathname === '/message' && req.method === 'POST') {
       return (async () => {
-        const body = await req.json() as { text?: string; source?: string; id?: string }
+        const body = await req.json() as { text?: string; source?: string; id?: string; lang?: string }
         const id = body.id ?? nextId()
         const source = (body.source ?? 'iphone') as 'iphone' | 'rayban'
         const text = body.text ?? ''
-        deliver(id, text, source)
+        deliver(id, text, source, undefined, normalizeLang(body.lang))
         logActivity({ ts: new Date().toISOString(), direction: 'in', source, text: text.slice(0, 100) })
         return Response.json({ ok: true, id, delivered_to: clients.size, clients: clients.size })
       })()
@@ -495,6 +513,7 @@ Bun.serve({
           text?: string
           source?: string
           image?: string  // base64
+          lang?: string   // BCP-47, e.g. de-DE
         }
         const id = msg.id ?? nextId()
         const source = (msg.source ?? 'iphone') as 'iphone' | 'rayban'
@@ -511,7 +530,7 @@ Bun.serve({
         }
 
         if (msg.text?.trim() || image) {
-          deliver(id, msg.text?.trim() ?? '', source, image)
+          deliver(id, msg.text?.trim() ?? '', source, image, normalizeLang(msg.lang))
         }
       } catch (e) {
         log(`WS parse error: ${e}`)
@@ -531,4 +550,6 @@ log(`   Dashboard:  http://localhost:${PORT}`)
 log(`   Enter token in iOS app → Settings → Channel Token`)
 
 // Auto-open dashboard in default browser
-Bun.spawn(['open', `http://localhost:${PORT}`], { stdout: 'ignore', stderr: 'ignore' })
+if (process.platform === 'darwin' && !process.env.VISIONCLAUDE_NO_BROWSER) {
+  try { Bun.spawn(['open', `http://localhost:${PORT}`], { stdout: 'ignore', stderr: 'ignore' }) } catch {}
+}

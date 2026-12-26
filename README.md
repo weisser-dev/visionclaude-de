@@ -39,6 +39,16 @@ iPhone/Glasses  ──→  Channel Plugin  ──→  Claude Code (Opus)
                                           Full Cowork session
 ```
 
+## Deutsch / German (this fork)
+
+This fork (`visionclaude-de`) adds German end to end:
+
+- **App UI in German** (String Catalog `Localizable.xcstrings`, permission prompts in `InfoPlist.xcstrings`); follows the device language.
+- **Language setting** (Settings → Voice & Speech → Language: Deutsch / English, default = device language) drives Apple speech recognition, Apple TTS and Claude's reply language.
+- **Claude replies in that language:** every message carries `lang` (e.g. `de-DE`); the channel server passes it on as a `lang` attribute and instructs Claude to answer in it. Fallback: `VISIONCLAUDE_LANGUAGE` (default `en-US`).
+- **Linux/Docker deployment** of channel mode on a home server, plus `wss`/`https` when the port is 443 (TLS reverse proxy): see [`ClaudeVision/deploy/README.md`](ClaudeVision/deploy/README.md).
+- Meta Wearables DAT SDK pinned to `0.5.0`: 0.6+ renamed/changed the stream API the app uses.
+
 ## Quick Start (5 minutes)
 
 ### What You Need

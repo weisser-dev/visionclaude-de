@@ -1,0 +1,66 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSBluetoothAlwaysUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisionClaude nutzt Bluetooth, um sich mit der Meta-Ray-Ban-Brille zu verbinden."
+          }
+        }
+      }
+    },
+    "NSBluetoothPeripheralUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisionClaude nutzt Bluetooth, um Audio von der Meta-Ray-Ban-Brille zu empfangen."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisionClaude braucht die Kamera, damit Claude sehen kann, was du siehst."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisionClaude verbindet sich mit dem VisionClaude-Server in deinem Netzwerk."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisionClaude braucht das Mikrofon für Sprachgespräche mit Claude."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisionClaude nutzt die Spracherkennung, um deine Sprache für Claude in Text umzuwandeln."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

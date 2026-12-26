@@ -453,6 +453,18 @@ struct SettingsView: View {
 
     private var voiceSection: some View {
         Section {
+            HStack(spacing: 14) {
+                settingIcon("globe", color: .green)
+                Picker("Language", selection: Binding(
+                    get: { config.languageCode },
+                    set: { config.language = $0 }
+                )) {
+                    ForEach(ClaudeConfig.supportedLanguages, id: \.code) { lang in
+                        Text(verbatim: lang.name).tag(lang.code)
+                    }
+                }
+            }
+
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 14) {
                     settingIcon("waveform", color: .green)
@@ -574,7 +586,7 @@ struct SettingsView: View {
                 testResult = "OK (\(health.status))"
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             } catch {
-                testResult = "Failed"
+                testResult = String(localized: "Failed")
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
             }
             isTesting = false

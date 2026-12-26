@@ -328,7 +328,7 @@ struct ContentView: View {
                 stateIcon
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(stateColor)
-                Text(viewModel.state.rawValue)
+                Text(viewModel.state.label)
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
