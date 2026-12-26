@@ -74,10 +74,27 @@ channel protocol, so existing setups keep working, and merges the open community
 | [#10](https://github.com/mrdulasolutions/visionclaude/pull/10) Meta Wearables SDK 1.1.1 (Ray-Ban Gen 3) | @rafcopy | superseded by #12 |
 | [#11](https://github.com/mrdulasolutions/visionclaude/pull/11) PWA client with TTS | @Rudson-Oliveira | not merged: forwards every message to an external service by default, `/tts` without token |
 
+### Taken from forks
+
+We went through the 114 forks; these changes are in v2 (commit messages keep the original authors):
+
+| Fork | Change |
+|---|---|
+| [aseeras](https://github.com/aseeras/visionclaude) | Only one WebSocket connection (each drop used to double them); HTTP over Tailscale MagicDNS (`*.ts.net`) |
+| [ashikchettri](https://github.com/ashikchettri/visionclaude) | Say "stop" (or "stopp") to interrupt; Read & Translate mode (answers in your language); new questions accepted when an answer never arrives; camera source remembered |
+| [soothslayer](https://github.com/soothslayer/visionclaude) | Idea: a tap on the glasses touchpad (play/pause) interrupts Claude or starts/stops listening |
+
+Candidates for later: "Hey Claude" wake word and several hosts
+([mattwhispell](https://github.com/mattwhispell/visionclaude),
+[aabdurmohammed-source](https://github.com/aabdurmohammed-source/visionclaude)), glasses camera only on demand to
+save battery ([stormbreaker6](https://github.com/stormbreaker6/visionclaude)), Meta Display cards via `MWDATDisplay`
+([lamardealmaker](https://github.com/lamardealmaker/visionclaude)), unsigned IPA build in GitHub Actions (many forks).
+
 ### Roadmap
 
 - **Meta Ray-Ban Display:** show Claude's replies on the in-lens display.
-- **Gesture control with the Meta Neural Band:** start/stop listening, interrupt, take a photo, switch mode.
+- **Gesture control with the Meta Neural Band:** start/stop listening, interrupt, take a photo, switch mode
+  (a tap on the glasses touchpad already interrupts or toggles listening).
 - More languages, and picking the model per vision mode.
 
 ## Quick Start (5 minutes)
