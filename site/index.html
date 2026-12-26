@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionClaude v2</title>
+<meta name="description" content="Your iPhone, Android phone or Meta glasses as the eyes and ears of your own Claude Code session. Open source, self-hosted.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0b0a;
+  --bg2: #16120f;
+  --card: #1d1814;
+  --line: #2e2620;
+  --text: #f4ede6;
+  --muted: #a89a8c;
+  --accent: #e87b35;
+  --accent2: #ffb74d;
+  --hud: rgba(255, 244, 230, 0.94);
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #faf6f1; --bg2: #f2ebe3; --card: #ffffff; --line: #e6dbcf;
+    --text: #1f1813; --muted: #6f6257; --accent: #c85f1d; --accent2: #e08a2c;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.brand small { font-weight: 500; color: var(--accent); }
+.navlinks { display: flex; gap: 18px; align-items: center; font-size: 14px; }
+.navlinks a { color: var(--muted); }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--muted); font: 600 12px Inter, sans-serif; padding: 5px 10px; cursor: pointer; }
+.lang button.on { background: var(--accent); color: #fff; }
+
+header.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 48px 0 72px; }
+.eyebrow { font: 500 13px var(--mono); color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.03em; margin: 12px 0 18px; }
+h1 em { font-style: normal; color: var(--accent); }
+.lead { font-size: 18px; color: var(--muted); max-width: 34em; }
+.cta { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.ghost { border: 1px solid var(--line); color: var(--text); }
+.btn:hover { text-decoration: none; filter: brightness(1.08); }
+
+/* ── Glasses preview ── */
+.preview { position: relative; }
+.scene {
+  position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--line); background: #2a2018; box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+.scene .bgimg { position: absolute; inset: 0; transition: opacity .6s; }
+.bg-menu {
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,210,150,.35), transparent 60%),
+    linear-gradient(160deg, #4a3523, #22170f 70%);
+}
+.paper {
+  position: absolute; left: 14%; top: 16%; width: 44%; height: 70%; transform: rotate(-6deg);
+  background: #efe4d0; border-radius: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.5);
+  padding: 7% 6%; color: #3b2a1c; font: 600 clamp(7px, 1.25vw, 12px)/1.7 Georgia, serif;
+}
+.paper b { display: block; text-align: center; letter-spacing: .2em; margin-bottom: 8%; font-size: 1.15em; }
+.paper div { display: flex; justify-content: space-between; border-bottom: 1px dotted #b9a68b; }
+.bg-street {
+  background:
+    linear-gradient(180deg, #7aa3c9 0%, #b9cfe0 38%, #6b6f72 38.5%, #4b4e50 100%);
+}
+.sign {
+  position: absolute; left: 18%; top: 14%; width: 42%; padding: 4% 3%; border-radius: 6px;
+  background: #1f5aa6; color: #fff; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  font: 700 clamp(8px, 1.5vw, 15px)/1.35 Inter, sans-serif;
+}
+.sign small { display: block; font-weight: 500; opacity: .85; font-size: .8em; margin-top: 4%; }
+.pole { position: absolute; left: 38%; top: 40%; width: 2%; height: 60%; background: #888; }
+.bg-desk {
+  background:
+    radial-gradient(ellipse at 60% 30%, rgba(120,170,255,.25), transparent 55%),
+    linear-gradient(170deg, #20262e, #0f1216 70%);
+}
+.laptop {
+  position: absolute; left: 12%; top: 18%; width: 52%; height: 46%; border-radius: 8px;
+  background: #0b0e12; border: 3px solid #3a3f46; padding: 3%;
+  font: 500 clamp(6px, 1vw, 10px)/1.6 var(--mono); color: #c8d3df; overflow: hidden;
+}
+.laptop .r { color: #ff8a80; } .laptop .g { color: #9be39b; }
+.kbd { position: absolute; left: 8%; top: 66%; width: 60%; height: 8%; background: #2b3036; border-radius: 0 0 10px 10px; }
+
+/* lens frame overlay */
+.frame { position: absolute; inset: 0; pointer-events: none; }
+.frame svg { width: 100%; height: 100%; }
+/* HUD card (Display, right lens) */
+.hud {
+  position: absolute; right: 9%; top: 26%; width: 36%;
+  background: var(--hud); color: #1d140d; border-radius: 12px; padding: 10px 12px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 8px 30px rgba(0,0,0,.35);
+  font-size: clamp(9px, 1.25vw, 13px); line-height: 1.4;
+  opacity: 0; transform: translateY(6px) scale(.98); transition: opacity .35s, transform .35s;
+}
+.hud.show { opacity: 1; transform: none; }
+.hud .h { display: flex; align-items: center; gap: 6px; font: 600 .8em var(--mono); color: #b35a1e; margin-bottom: 4px; }
+.hud .dot { width: 7px; height: 7px; border-radius: 50%; background: #e87b35; }
+.listen {
+  position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px;
+  background: rgba(10,8,6,.62); color: #fff; backdrop-filter: blur(6px);
+  font-size: clamp(10px, 1.3vw, 13px); max-width: 86%;
+}
+.bars { display: flex; gap: 3px; align-items: center; height: 16px; }
+.bars i { width: 3px; border-radius: 2px; background: var(--accent2); animation: b 1s ease-in-out infinite; }
+.bars i:nth-child(2) { animation-delay: .15s } .bars i:nth-child(3) { animation-delay: .3s } .bars i:nth-child(4) { animation-delay: .45s }
+@keyframes b { 0%,100% { height: 4px } 50% { height: 16px } }
+.listen.idle .bars i { animation: none; height: 4px; }
+.badge {
+  position: absolute; left: 12px; top: 12px; font: 500 11px var(--mono); color: #fff;
+  background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 6px; backdrop-filter: blur(4px);
+}
+.scenarios { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+.scenarios button {
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  font: 500 13px Inter, sans-serif; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+}
+.scenarios button.on { border-color: var(--accent); color: var(--accent); }
+.caption { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+
+section { padding: 64px 0; border-top: 1px solid var(--line); }
+h2 { font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.02em; margin: 0 0 10px; }
+.sub { color: var(--muted); max-width: 40em; margin: 0 0 32px; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.step .n { font: 600 12px var(--mono); color: var(--accent); }
+.step h3 { margin: 6px 0 6px; font-size: 17px; }
+.step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.feat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.feat .ic { font-size: 22px; }
+.feat h3 { margin: 8px 0 6px; font-size: 16px; }
+.feat p { margin: 0; color: var(--muted); font-size: 14px; }
+.new { font: 600 10px var(--mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
+pre {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+  font: 13.5px/1.7 var(--mono); overflow-x: auto; margin: 0;
+}
+pre .c { color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.two h3 { margin: 0 0 10px; font-size: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+td, th { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 13px; }
+.road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.road .feat { border-style: dashed; }
+footer { padding: 36px 0 48px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); }
+footer p { margin: 4px 0; }
+
+[data-de] { display: none; }
+html[lang="de"] [data-en] { display: none; }
+html[lang="de"] [data-de] { display: revert; }
+
+@media (max-width: 860px) {
+  header.hero { grid-template-columns: 1fr; gap: 32px; padding-top: 24px; }
+  .flow, .grid, .road, .two { grid-template-columns: 1fr; }
+  .navlinks a.hide-s { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="icon.png" alt="">VisionClaude <small>v2</small></a>
+    <div class="navlinks">
+      <a class="hide-s" href="#how"><span data-en>How it works</span><span data-de>So geht's</span></a>
+      <a class="hide-s" href="#setup">Setup</a>
+      <a href="https://github.com/weisser-dev/visionclaude-v2">GitHub</a>
+      <div class="lang"><button data-l="en" class="on">EN</button><button data-l="de">DE</button></div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Open source · self-hosted</div>
+      <h1 data-en>Let Claude see<br>through <em>your eyes</em>.</h1>
+      <h1 data-de>Claude sieht,<br>was <em>du siehst</em>.</h1>
+      <p class="lead" data-en>Your iPhone, Android phone or Meta glasses become the eyes and ears of <b>your own Claude Code session</b>. Ask out loud, get a spoken answer, with every MCP tool and skill you already use.</p>
+      <p class="lead" data-de>Dein iPhone, Android-Handy oder deine Meta-Brille werden Augen und Ohren <b>deiner eigenen Claude-Code-Sitzung</b>. Frag laut, hör die Antwort, mit allen MCP-Tools und Skills, die du schon nutzt.</p>
+      <div class="cta">
+        <a class="btn primary" href="#setup"><span data-en>Set it up</span><span data-de>Einrichten</span> →</a>
+        <a class="btn ghost" href="https://github.com/weisser-dev/visionclaude-v2">★ GitHub</a>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="scene" id="scene">
+        <div class="bgimg bg-menu" data-s="menu">
+          <div class="paper"><b>SPEISEKARTE</b>
+            <div><span>Wiener Schnitzel</span><span>16,50</span></div>
+            <div><span>Käsespätzle</span><span>12,90</span></div>
+            <div><span>Zwiebelrostbraten</span><span>21,00</span></div>
+            <div><span>Apfelstrudel</span><span>6,80</span></div>
+            <div><span>Kaiserschmarrn</span><span>8,40</span></div>
+          </div>
+        </div>
+        <div class="bgimg bg-street" data-s="sign" style="opacity:0">
+          <div class="sign">Rua Augusta ↑<br>Praça do Comércio →<small>Saída · Exit 200 m</small></div>
+          <div class="pole"></div>
+        </div>
+        <div class="bgimg bg-desk" data-s="code" style="opacity:0">
+          <div class="laptop">
+            <div>$ npm test</div>
+            <div class="r">✗ checkout › applies coupon</div>
+            <div class="r">&nbsp;&nbsp;Expected: 18.00</div>
+            <div class="r">&nbsp;&nbsp;Received: 20.00</div>
+            <div class="g">✓ 41 passed, 1 failed</div>
+          </div>
+          <div class="kbd"></div>
+        </div>
+        <div class="frame">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <mask id="lens">
+                <rect width="400" height="300" fill="white"/>
+                <path d="M18 70 Q20 36 70 34 L170 36 Q192 40 190 92 Q186 190 120 214 Q60 228 30 180 Q14 140 18 70Z" fill="black"/>
+                <path d="M382 70 Q380 36 330 34 L230 36 Q208 40 210 92 Q214 190 280 214 Q340 228 370 180 Q386 140 382 70Z" fill="black"/>
+              </mask>
+            </defs>
+            <rect width="400" height="300" fill="#0a0806" mask="url(#lens)" opacity=".92"/>
+            <path d="M190 60 Q200 52 210 60" stroke="#0a0806" stroke-width="14" fill="none"/>
+          </svg>
+        </div>
+        <div class="badge" data-en>Concept · Meta Ray-Ban Display (roadmap)</div>
+        <div class="badge" data-de>Konzept · Meta Ray-Ban Display (Roadmap)</div>
+        <div class="hud" id="hud"><div class="h"><span class="dot"></span>Claude · <span id="hudModel">Sonnet</span></div><div id="hudText"></div></div>
+        <div class="listen" id="listen"><div class="bars"><i></i><i></i><i></i><i></i></div><span id="said"></span></div>
+      </div>
+      <div class="scenarios" id="scen">
+        <button data-k="menu" class="on"><span data-en>Menu</span><span data-de>Speisekarte</span></button>
+        <button data-k="sign"><span data-en>Street sign</span><span data-de>Straßenschild</span></button>
+        <button data-k="code"><span data-en>Failing test</span><span data-de>Roter Test</span></button>
+      </div>
+      <p class="caption" data-en>Today the answer is spoken through the glasses' speakers. Showing it on the Display is on the roadmap.</p>
+      <p class="caption" data-de>Heute kommt die Antwort als Sprache über die Lautsprecher der Brille. Die Anzeige im Display ist auf der Roadmap.</p>
+    </div>
+  </header>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2 data-en>How it works</h2><h2 data-de>So funktioniert's</h2>
+    <p class="sub" data-en>No cloud in between. The app talks to a small channel server next to Claude Code on your own computer or home server.</p>
+    <p class="sub" data-de>Keine Cloud dazwischen. Die App spricht mit einem kleinen Channel-Server neben Claude Code auf deinem eigenen Rechner oder Heimserver.</p>
+    <div class="flow">
+      <div class="step"><div class="n">01</div><h3 data-en>Look and ask</h3><h3 data-de>Hinschauen und fragen</h3>
+        <p data-en>Phone camera or glasses camera, voice in your language. Tap the glasses to interrupt.</p>
+        <p data-de>Handy- oder Brillenkamera, Sprache in deiner Sprache. Tippen auf die Brille unterbricht.</p></div>
+      <div class="step"><div class="n">02</div><h3 data-en>Your Claude Code session</h3><h3 data-de>Deine Claude-Code-Sitzung</h3>
+        <p data-en>The frame and your words arrive as a channel event, with your login, your MCP tools, your skills.</p>
+        <p data-de>Bild und Frage kommen als Channel-Event an, mit deinem Login, deinen MCP-Tools, deinen Skills.</p></div>
+      <div class="step"><div class="n">03</div><h3 data-en>Spoken answer</h3><h3 data-de>Gesprochene Antwort</h3>
+        <p data-en>Claude replies in your language through ElevenLabs or the phone's voice. Say "stop" to cut in.</p>
+        <p data-de>Claude antwortet in deiner Sprache über ElevenLabs oder die Handystimme. „Stopp“ unterbricht.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 data-en>What v2 adds</h2><h2 data-de>Was v2 mitbringt</h2>
+    <p class="sub" data-en>VisionClaude v2 continues <a href="https://github.com/mrdulasolutions/visionclaude">mrdulasolutions/visionclaude</a> (quiet since May 2026) and merges the community's work from its pull requests and forks.</p>
+    <p class="sub" data-de>VisionClaude v2 setzt <a href="https://github.com/mrdulasolutions/visionclaude">mrdulasolutions/visionclaude</a> fort (seit Mai 2026 still) und führt die Arbeit der Community aus PRs und Forks zusammen.</p>
+    <div class="grid">
+      <div class="feat"><div class="ic">🌍</div><h3><span data-en>Your language</span><span data-de>Deine Sprache</span><span class="new">NEW</span></h3>
+        <p data-en>Follows the phone's language: speech recognition, voice and Claude's replies. German app included.</p>
+        <p data-de>Folgt der Handysprache: Spracherkennung, Stimme und Claudes Antworten. Deutsche App inklusive.</p></div>
+      <div class="feat"><div class="ic">🧠</div><h3><span data-en>Pick the model</span><span data-de>Modell wählen</span><span class="new">NEW</span></h3>
+        <p data-en>Sonnet, Opus or Haiku, right in the app. Switches the running session live and remembers it.</p>
+        <p data-de>Sonnet, Opus oder Haiku direkt in der App. Schaltet die laufende Sitzung live um und merkt es sich.</p></div>
+      <div class="feat"><div class="ic">🏠</div><h3><span data-en>Home server ready</span><span data-de>Für den Heimserver</span><span class="new">NEW</span></h3>
+        <p data-en>Docker image with Claude Code in tmux, restart loop and a health check that tells you when it waits.</p>
+        <p data-de>Docker-Image mit Claude Code in tmux, Neustart-Schleife und Healthcheck, der meldet, wenn es wartet.</p></div>
+      <div class="feat"><div class="ic">🔒</div><h3>Tailscale &amp; TLS<span class="new">NEW</span></h3>
+        <p data-en>Port 443 switches the app to https/wss. Works behind Caddy or <code>tailscale serve</code>.</p>
+        <p data-de>Port 443 schaltet die App auf https/wss. Läuft hinter Caddy oder <code>tailscale serve</code>.</p></div>
+      <div class="feat"><div class="ic">🕶️</div><h3><span data-en>Meta glasses</span><span data-de>Meta-Brillen</span></h3>
+        <p data-en>Meta Wearables SDK 1.2: Ray-Ban Meta Gen 3 and Oakley Meta HSTN, Developer Mode without app ID.</p>
+        <p data-de>Meta Wearables SDK 1.2: Ray-Ban Meta Gen 3 und Oakley Meta HSTN, Entwicklermodus ohne App-ID.</p></div>
+      <div class="feat"><div class="ic">🤖</div><h3>Android</h3>
+        <p data-en>A Kotlin app for the phone camera, same protocol as the iPhone app.</p>
+        <p data-de>Eine Kotlin-App für die Handykamera, gleiches Protokoll wie die iPhone-App.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup">
+  <div class="wrap">
+    <h2>Setup</h2>
+    <p class="sub" data-en>You need Claude Code with your own login. Run the channel on your computer or on a home server.</p>
+    <p class="sub" data-de>Du brauchst Claude Code mit deinem eigenen Login. Den Channel startest du auf deinem Rechner oder einem Heimserver.</p>
+    <div class="two">
+      <div><h3 data-en>Home server (Docker)</h3><h3 data-de>Heimserver (Docker)</h3>
+<pre><span class="c"># channel/ and deploy/ from the repo</span>
+docker compose -f docker-compose.visionclaude.yml up -d
+docker exec -it visionclaude tmux attach -t vc
+<span class="c"># log in once, confirm the dev channel</span>
+docker exec visionclaude cat \
+  /home/claude/.claude/channels/visionclaude/.channel-token</pre></div>
+      <div><h3 data-en>On your computer</h3><h3 data-de>Auf deinem Rechner</h3>
+<pre><span class="c"># planned npm installer (branch idea/appstore-npm)</span>
+npx visionclaude-v2 setup --lang de-DE --model sonnet
+npx visionclaude-v2 start
+npx visionclaude-v2 tailscale --apply
+npx visionclaude-v2 token</pre></div>
+    </div>
+    <p class="caption" style="text-align:left;margin-top:16px" data-en>The iOS app is built with Xcode for now. The npm package and a TestFlight beta are planned.</p>
+    <p class="caption" style="text-align:left;margin-top:16px" data-de>Die iOS-App wird vorerst mit Xcode gebaut. npm-Paket und TestFlight-Beta sind geplant.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 data-en>Built by the community</h2><h2 data-de>Von der Community gebaut</h2>
+    <p class="sub" data-en>Thank you to everyone whose work is in v2.</p>
+    <p class="sub" data-de>Danke an alle, deren Arbeit in v2 steckt.</p>
+    <table>
+      <tr><th data-en>From</th><th data-de>Von</th><th data-en>Contribution</th><th data-de>Beitrag</th></tr>
+      <tr><td><a href="https://github.com/mrdulasolutions">@mrdulasolutions</a></td><td data-en>The original VisionClaude</td><td data-de>Das ursprüngliche VisionClaude</td></tr>
+      <tr><td><a href="https://github.com/dylancaponi">@dylancaponi</a></td><td data-en>Security fixes in the channel server</td><td data-de>Sicherheitskorrekturen im Channel-Server</td></tr>
+      <tr><td><a href="https://github.com/Se9uencer">@Se9uencer</a></td><td data-en>No committed local config, Gateway local only</td><td data-de>Keine lokale Konfiguration im Repo, Gateway nur lokal</td></tr>
+      <tr><td><a href="https://github.com/ashikchettri">@ashikchettri</a></td><td data-en>Meta SDK 1.2, Oakley, "stop" to interrupt, Read &amp; Translate</td><td data-de>Meta-SDK 1.2, Oakley, „Stopp“ zum Unterbrechen, Lesen &amp; Übersetzen</td></tr>
+      <tr><td><a href="https://github.com/Ledzz">@Ledzz</a></td><td data-en>Android app</td><td data-de>Android-App</td></tr>
+      <tr><td><a href="https://github.com/aseeras">@aseeras</a></td><td data-en>Single WebSocket connection, Tailscale MagicDNS</td><td data-de>Nur eine WebSocket-Verbindung, Tailscale MagicDNS</td></tr>
+      <tr><td><a href="https://github.com/soothslayer">@soothslayer</a></td><td data-en>Idea: tap the glasses to talk</td><td data-de>Idee: Tippen auf die Brille zum Sprechen</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Roadmap</h2>
+    <div class="road">
+      <div class="feat"><div class="ic">🖼️</div><h3>Meta Ray-Ban Display</h3>
+        <p data-en>Short answers as cards on the in-lens display, long ones stay spoken.</p>
+        <p data-de>Kurze Antworten als Karten im Display, lange bleiben gesprochen.</p></div>
+      <div class="feat"><div class="ic">✋</div><h3 data-en>Neural Band gestures</h3><h3 data-de>Neural-Band-Gesten</h3>
+        <p data-en>Pinch to talk, swipe to switch mode, double-tap for a photo.</p>
+        <p data-de>Pinch zum Sprechen, Wischen für den Modus, Doppeltipp fürs Foto.</p></div>
+      <div class="feat"><div class="ic">📦</div><h3 data-en>Easy install</h3><h3 data-de>Einfache Installation</h3>
+        <p data-en>npm installer, TestFlight beta, "Hey Claude" wake word.</p>
+        <p data-de>npm-Installer, TestFlight-Beta, Weckwort „Hey Claude“.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p data-en>VisionClaude v2 is an independent open-source project (MIT) and not affiliated with Anthropic or Meta. Claude is a trademark of Anthropic.</p>
+    <p data-de>VisionClaude v2 ist ein unabhängiges Open-Source-Projekt (MIT) und steht in keiner Verbindung zu Anthropic oder Meta. Claude ist eine Marke von Anthropic.</p>
+    <p><a href="https://github.com/weisser-dev/visionclaude-v2">github.com/weisser-dev/visionclaude-v2</a> · <a href="https://blog.weisser.dev">blog.weisser.dev</a></p>
+  </div>
+</footer>
+
+<script>
+const S = {
+  menu: {
+    en: { q: 'What would you recommend here?', a: 'German menu. Classic pick: Wiener Schnitzel, €16.50. Vegetarian: Käsespätzle, €12.90 (cheese noodles).' },
+    de: { q: 'Was würdest du hier empfehlen?', a: 'Klassiker: Wiener Schnitzel für 16,50 €. Vegetarisch: Käsespätzle für 12,90 €.' },
+    model: 'Sonnet'
+  },
+  sign: {
+    en: { q: 'Where is the exit?', a: 'Portuguese sign: "Saída" means exit, 200 m ahead. Praça do Comércio is to the right.' },
+    de: { q: 'Wo geht es raus?', a: 'Portugiesisch: „Saída“ heißt Ausgang, 200 m geradeaus. Rechts geht es zur Praça do Comércio.' },
+    model: 'Haiku'
+  },
+  code: {
+    en: { q: 'Why is this test red?', a: 'The coupon is not applied: 20.00 instead of 18.00. I checked checkout.ts, the discount runs after rounding. Fix it?' },
+    de: { q: 'Warum ist der Test rot?', a: 'Der Gutschein greift nicht: 20,00 statt 18,00. In checkout.ts läuft der Rabatt erst nach dem Runden. Soll ich das fixen?' },
+    model: 'Opus'
+  }
+}
+let key = 'menu', lang = 'en', timers = []
+const $ = id => document.getElementById(id)
+function play() {
+  timers.forEach(clearTimeout); timers = []
+  const s = S[key], t = s[lang]
+  document.querySelectorAll('.bgimg').forEach(b => b.style.opacity = b.dataset.s === key ? 1 : 0)
+  $('hud').classList.remove('show'); $('listen').classList.remove('idle')
+  $('said').textContent = ''; $('hudModel').textContent = s.model
+  let i = 0
+  const type = () => { $('said').textContent = t.q.slice(0, ++i); if (i < t.q.length) timers.push(setTimeout(type, 38)) }
+  timers.push(setTimeout(type, 500))
+  timers.push(setTimeout(() => {
+    $('listen').classList.add('idle')
+    $('hudText').textContent = t.a; $('hud').classList.add('show')
+  }, 600 + t.q.length * 38 + 900))
+  timers.push(setTimeout(() => { if (!document.hidden) next() }, 600 + t.q.length * 38 + 7500))
+}
+function next() {
+  const keys = Object.keys(S); key = keys[(keys.indexOf(key) + 1) % keys.length]; mark(); play()
+}
+function mark() { document.querySelectorAll('#scen button').forEach(b => b.classList.toggle('on', b.dataset.k === key)) }
+document.querySelectorAll('#scen button').forEach(b => b.onclick = () => { key = b.dataset.k; mark(); play() })
+function setLang(l) {
+  lang = l; document.documentElement.lang = l
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l))
+  try { localStorage.setItem('vc-lang', l) } catch {}
+  play()
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l))
+let initial = (navigator.language || '').startsWith('de') ? 'de' : 'en'
+try { initial = localStorage.getItem('vc-lang') || initial } catch {}
+setLang(initial)
+</script>
+</body>
+</html>
