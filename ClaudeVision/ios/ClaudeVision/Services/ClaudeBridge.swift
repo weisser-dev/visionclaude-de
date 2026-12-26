@@ -237,6 +237,25 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         return try JSONDecoder().decode(HealthResponse.self, from: data)
     }
 
+    /// Pick the Claude model for the channel session. `applied` is true when the running
+    /// session switched right away; otherwise the model is used from the next start.
+    func setModel(_ model: String) async throws -> ModelChangeResponse {
+        var request = URLRequest(url: config.baseURL.appendingPathComponent("config/model"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if !config.channelToken.isEmpty {
+            request.setValue("Bearer \(config.channelToken)", forHTTPHeaderField: "Authorization")
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["model": model])
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let result = try JSONDecoder().decode(ModelChangeResponse.self, from: data)
+        if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+            throw NSError(domain: "ClaudeBridge", code: http.statusCode,
+                          userInfo: [NSLocalizedDescriptionKey: result.error ?? String(localized: "Server error")])
+        }
+        return result
+    }
+
     // MARK: - Reconnection
 
     private func attemptReconnect() {

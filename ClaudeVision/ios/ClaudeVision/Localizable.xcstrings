@@ -209,6 +209,16 @@
         }
       }
     },
+    "Claude Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude-Modell"
+          }
+        }
+      }
+    },
     "Color": {
       "localizations": {
         "de": {
@@ -235,6 +245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brille über Meta AI verbinden"
+          }
+        }
+      }
+    },
+    "Connect to the server to pick a model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde dich mit dem Server, um ein Modell zu wählen."
           }
         }
       }
@@ -285,6 +305,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopiert!"
+          }
+        }
+      }
+    },
+    "Could not change the model: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell konnte nicht geändert werden: %@"
           }
         }
       }
@@ -475,6 +505,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Fast and smart. Best for voice and camera.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnell und klug. Am besten für Sprache und Kamera."
+          }
+        }
+      }
+    },
+    "Fastest, for quick and simple questions.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am schnellsten, für kurze, einfache Fragen."
           }
         }
       }
@@ -829,6 +879,16 @@
         }
       }
     },
+    "Most capable, takes longer to answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am stärksten, antwortet langsamer."
+          }
+        }
+      }
+    },
     "New Custom Mode": {
       "localizations": {
         "de": {
@@ -1179,6 +1239,16 @@
         }
       }
     },
+    "Saved. Applies when Claude Code starts next.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeichert. Gilt ab dem nächsten Start von Claude Code."
+          }
+        }
+      }
+    },
     "Scan this code": {
       "localizations": {
         "de": {
@@ -1195,6 +1265,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diesen Beleg scannen"
+          }
+        }
+      }
+    },
+    "Server error": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serverfehler"
           }
         }
       }
@@ -1285,6 +1365,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorgeschlagene Sprachbefehle, die in diesem Modus angezeigt werden."
+          }
+        }
+      }
+    },
+    "Switched. The next answer comes from the new model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umgestellt. Die nächste Antwort kommt vom neuen Modell."
+          }
+        }
+      }
+    },
+    "Switches the model of the Claude Code session on the server. Your choice is kept across restarts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechselt das Modell der Claude-Code-Sitzung auf dem Server. Die Auswahl bleibt auch nach Neustarts erhalten."
           }
         }
       }

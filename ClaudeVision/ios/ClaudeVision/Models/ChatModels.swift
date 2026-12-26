@@ -23,6 +23,15 @@ struct HealthResponse: Decodable {
     let mode: String?         // channel mode
     let clients: Int?         // channel mode
     let tts: Bool?            // channel mode
+    let model: String?        // channel mode: Claude model alias ("sonnet", "opus", "haiku")
+    let modelSwitch: Bool?    // channel mode: true when the server can switch the running session
+}
+
+struct ModelChangeResponse: Decodable {
+    let ok: Bool?
+    let model: String?
+    let applied: Bool?
+    let error: String?
 }
 
 // Wrapper for decoding arbitrary JSON values

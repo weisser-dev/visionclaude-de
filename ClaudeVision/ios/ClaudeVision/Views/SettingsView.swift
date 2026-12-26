@@ -14,6 +14,10 @@ struct SettingsView: View {
     @State private var isTesting = false
     @State private var showRayBanInstructions = false
     @State private var showAddCustomMode = false
+    @State private var serverModel: String?
+    @State private var pendingModel: String?
+    @State private var modelMessage: String?
+    @State private var modelError = false
 
     // Anthropic brand accent
     private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
@@ -26,6 +30,9 @@ struct SettingsView: View {
 
                 // -- Server Settings --
                 serverSection
+
+                // -- Claude Model --
+                modelSection
 
                 // -- Modes --
                 modesSection
@@ -446,6 +453,102 @@ struct SettingsView: View {
             } else {
                 Text("Pair your Meta Ray-Ban smart glasses to use their camera as a live video source.")
             }
+        }
+    }
+
+    // MARK: - Model Section
+
+    private struct ModelOption: Identifiable {
+        let id: String
+        let name: String
+        let detail: String
+        let icon: String
+        let color: Color
+    }
+
+    private var modelOptions: [ModelOption] {
+        [
+            ModelOption(id: "sonnet", name: "Sonnet", detail: String(localized: "Fast and smart. Best for voice and camera."),
+                        icon: "hare.fill", color: .orange),
+            ModelOption(id: "opus", name: "Opus", detail: String(localized: "Most capable, takes longer to answer."),
+                        icon: "brain.head.profile", color: .purple),
+            ModelOption(id: "haiku", name: "Haiku", detail: String(localized: "Fastest, for quick and simple questions."),
+                        icon: "bolt.fill", color: .yellow),
+        ]
+    }
+
+    private var modelSection: some View {
+        Section {
+            ForEach(modelOptions) { option in
+                Button {
+                    selectModel(option.id)
+                } label: {
+                    HStack(spacing: 14) {
+                        settingIcon(option.icon, color: option.color)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: option.name)
+                                .foregroundStyle(.primary)
+                            Text(option.detail)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if pendingModel == option.id {
+                            ProgressView()
+                        } else if serverModel == option.id {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(accentColor)
+                                .font(.title3)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(pendingModel != nil || !isConnected)
+            }
+            if let modelMessage {
+                Label(modelMessage, systemImage: modelError ? "exclamationmark.triangle.fill" : "checkmark.seal.fill")
+                    .font(.footnote)
+                    .foregroundStyle(modelError ? .red : .secondary)
+            }
+        } header: {
+            Label("Claude Model", systemImage: "cpu")
+                .textCase(nil)
+                .font(.subheadline.weight(.semibold))
+        } footer: {
+            Text(isConnected
+                 ? "Switches the model of the Claude Code session on the server. Your choice is kept across restarts."
+                 : "Connect to the server to pick a model.")
+        }
+        .task(id: isConnected) { await loadServerModel() }
+    }
+
+    private func loadServerModel() async {
+        guard isConnected else { return }
+        if let health = try? await ClaudeBridge(config: config).checkHealth() {
+            serverModel = health.model
+        }
+    }
+
+    private func selectModel(_ model: String) {
+        guard model != serverModel else { return }
+        pendingModel = model
+        modelMessage = nil
+        Task {
+            do {
+                let result = try await ClaudeBridge(config: config).setModel(model)
+                serverModel = result.model ?? model
+                modelError = false
+                modelMessage = result.applied == true
+                    ? String(localized: "Switched. The next answer comes from the new model.")
+                    : String(localized: "Saved. Applies when Claude Code starts next.")
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            } catch {
+                modelError = true
+                modelMessage = String(localized: "Could not change the model: \(error.localizedDescription)")
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            }
+            pendingModel = nil
         }
     }
 

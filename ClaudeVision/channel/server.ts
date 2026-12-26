@@ -32,6 +32,30 @@ const STATE_DIR = join(homedir(), '.claude', 'channels', 'visionclaude')
 const INBOX_DIR = join(STATE_DIR, 'inbox')    // images from phone
 const OUTBOX_DIR = join(STATE_DIR, 'outbox')  // files from Claude
 const ENV_FILE = join(STATE_DIR, '.env')
+const MODEL_FILE = join(STATE_DIR, 'model')   // model picked in the app; read by deploy/entrypoint.sh
+
+// Models the app may pick (Claude Code aliases). Anything else is rejected.
+const MODELS = ['sonnet', 'opus', 'haiku'] as const
+type ModelAlias = typeof MODELS[number]
+function readModel(): ModelAlias | null {
+  try {
+    const m = readFileSync(MODEL_FILE, 'utf8').trim()
+    return (MODELS as readonly string[]).includes(m) ? m as ModelAlias : null
+  } catch { return null }
+}
+let currentModel: ModelAlias | null = readModel() ?? ((MODELS as readonly string[]).includes(process.env.VISIONCLAUDE_MODEL ?? '') ? process.env.VISIONCLAUDE_MODEL as ModelAlias : null)
+
+// Switch the running Claude Code session: when it runs inside tmux (Docker deploy), type
+// "/model <alias>" into its pane. Claude Code queues it if a turn is in progress.
+function applyModelLive(model: ModelAlias): boolean {
+  const pane = process.env.TMUX_PANE
+  if (!process.env.TMUX || !pane) return false
+  try {
+    const typed = Bun.spawnSync(['tmux', 'send-keys', '-t', pane, '-l', `/model ${model}`])
+    if (typed.exitCode !== 0) return false
+    return Bun.spawnSync(['tmux', 'send-keys', '-t', pane, 'Enter']).exitCode === 0
+  } catch { return false }
+}
 
 // Load .env for ElevenLabs key
 try {
@@ -325,6 +349,9 @@ Bun.serve({
         clients: clients.size,
         tts: !!ELEVENLABS_KEY,
         auth: 'required',
+        model: currentModel,
+        models: MODELS,
+        modelSwitch: !!process.env.TMUX,
       })
     }
 
@@ -469,6 +496,26 @@ Bun.serve({
           'access-control-allow-headers': 'content-type',
         },
       })
+    }
+
+    // ── Pick the Claude model ───────────────────────────────────────────
+    if (url.pathname === '/config/model' && req.method === 'POST') {
+      if (!checkAuth(req)) return unauthorized()
+      try {
+        const body = await req.json() as { model?: string }
+        const model = String(body.model ?? '')
+        if (!(MODELS as readonly string[]).includes(model)) {
+          return Response.json({ error: `unknown model, use one of: ${MODELS.join(', ')}` }, { status: 400 })
+        }
+        mkdirSync(STATE_DIR, { recursive: true })
+        writeFileSync(MODEL_FILE, model + '\n')
+        currentModel = model as ModelAlias
+        const applied = applyModelLive(currentModel)
+        log(`🧠 Model set to ${model}${applied ? ' (live)' : ' (applies on next start of Claude Code)'}`)
+        return Response.json({ ok: true, model, applied })
+      } catch (e) {
+        return Response.json({ error: String(e) }, { status: 500 })
+      }
     }
 
     // ── Save ElevenLabs key ─────────────────────────────────────────────
