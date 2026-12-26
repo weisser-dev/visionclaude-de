@@ -18,7 +18,8 @@
 
 <p align="center">
 <b>VisionClaude v2 — let Claude see the world through your eyes</b><br>
-<sub>Successor of <a href="https://github.com/mrdulasolutions/visionclaude">mrdulasolutions/visionclaude</a> by <a href="https://github.com/mrdulasolutions">@mrdulasolutions</a>, continued by <a href="https://github.com/weisser-dev">@weisser-dev</a></sub>
+<sub>Successor of <a href="https://github.com/mrdulasolutions/visionclaude">mrdulasolutions/visionclaude</a> by <a href="https://github.com/mrdulasolutions">@mrdulasolutions</a>, continued by <a href="https://github.com/weisser-dev">@weisser-dev</a></sub><br>
+<a href="https://weisser-dev.github.io/visionclaude-v2/"><b>Website and glasses preview →</b></a>
 </p>
 
 <p align="center">
