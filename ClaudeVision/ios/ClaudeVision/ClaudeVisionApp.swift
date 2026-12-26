@@ -1,14 +1,24 @@
 import SwiftUI
 import MWDATCore
 
+/// Whether the Meta Wearables SDK could be configured. Accessing `Wearables.shared` without it is a fatal
+/// error in the SDK, so glasses features stay off when configuration fails (idea from cesarmanza/visionclaude).
+enum WearablesSupport {
+    nonisolated(unsafe) static var isConfigured = false
+}
+
 @main
 struct ClaudeVisionApp: App {
     init() {
         do {
             try Wearables.configure()
+            WearablesSupport.isConfigured = true
             print("[App] DAT SDK configured")
+            #if DEBUG
+            if CommandLine.arguments.contains("--glasses-simulator") { GlassesSimulator.shared.start() }
+            #endif
         } catch {
-            print("[App] DAT SDK configuration failed: \(error)")
+            print("[App] DAT SDK configuration failed: \(error) — glasses features disabled")
         }
     }
 
@@ -24,6 +34,7 @@ struct ClaudeVisionApp: App {
                         return // Not a DAT SDK callback
                     }
 
+                    guard WearablesSupport.isConfigured else { return }
                     print("[App] Received DAT SDK callback: \(url)")
                     Task {
                         do {

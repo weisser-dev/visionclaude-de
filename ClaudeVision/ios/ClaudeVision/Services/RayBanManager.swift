@@ -3,6 +3,8 @@ import Combine
 import UIKit
 import MWDATCore
 import MWDATCamera
+import MWDATDisplay
+import MWDATInputs
 
 @MainActor
 class RayBanManager: NSObject, ObservableObject, FrameSource {
@@ -23,10 +25,19 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     @Published var hasActiveDevice: Bool = false
     @Published var registrationState: String = "unregistered"
     @Published var isRegistered: Bool = false
+    /// True while a Meta Ray-Ban Display is ready to show content.
+    @Published private(set) var displayReady: Bool = false
+
+    /// Gestures from the Neural Band, the touchpad and the buttons on the glasses.
+    var onInput: ((InputEvent) -> Void)?
 
     // DAT SDK
     private var deviceSession: DeviceSession?
     private var camera: Camera?
+    private var display: Display?
+    private var inputs: Inputs?
+    private var inputsTask: Task<Void, Never>?
+    private var lastDisplayed: FlexBox?
     private var streamTokens: [any AnyListenerToken] = []
     private var deviceMonitorTask: Task<Void, Never>?
     private var sessionTask: Task<Void, Never>?
@@ -46,6 +57,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     // MARK: - Registration (MUST complete before streaming)
 
     func startMonitoringRegistration() {
+        guard WearablesSupport.isConfigured else { return }
         let wearables = Wearables.shared
         registrationTask = Task { @MainActor in
             for await state in wearables.registrationStateStream() {
@@ -83,6 +95,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     }
 
     func register() async {
+        guard WearablesSupport.isConfigured else {
+            connectionStatus = .error(String(localized: "Meta glasses support is not available in this build."))
+            return
+        }
         guard !isRegistered else {
             print("[RayBan] Already registered")
             return
@@ -101,6 +117,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     // MARK: - FrameSource Implementation
 
     func start() throws {
+        guard WearablesSupport.isConfigured else {
+            connectionStatus = .error(String(localized: "Meta glasses support is not available in this build."))
+            return
+        }
         // Also skip while a session is still starting, e.g. when the phone reconnects to the Mac
         guard !isRunning, sessionTask == nil else { return }
         stop()
@@ -181,6 +201,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             let session = try wearables.createSession(deviceSelector: selector)
             deviceSession = session
             streamTokens.append(session.errorPublisher.listen { [weak self] error in
+                print("[RayBan] Session error: \(String(reflecting: error))")
                 Task { @MainActor [weak self] in
                     guard let self, self.deviceSession === session else { return }
                     // Version-range warning only; the session carries on.
@@ -201,6 +222,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 switch state {
                 case .started:
                     if camera == nil { try startCamera(on: session) }
+                    attachGlassesUI(on: session, deviceId: deviceId)
                 case .paused:
                     connectionStatus = .connecting
                 default:
@@ -216,6 +238,74 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             deviceSession?.stop()
             sessionEnded()
         }
+    }
+
+    // MARK: - Display and gestures
+
+    /// Adds gestures (all glasses) and the display (Meta Ray-Ban Display only) to the session.
+    /// Both are experimental in the SDK; a failure here never stops the camera.
+    private func attachGlassesUI(on session: DeviceSession, deviceId: DeviceIdentifier) {
+        if inputs == nil {
+            do {
+                // The capture button stays with the glasses, so taking photos keeps working.
+                let config = InputsConfiguration(sources: [.captouch, .neuralBand, .actionButton], consumeBack: true)
+                if let inputs = try session.addInputs(configuration: config) {
+                    self.inputs = inputs
+                    inputsTask = Task { @MainActor [weak self] in
+                        for await event in inputs.events {
+                            guard let self, self.inputs === inputs else { return }
+                            print("[RayBan] Input: \(event)")
+                            self.onInput?(event)
+                        }
+                    }
+                    streamTokens.append(inputs.errorPublisher.listen { error in
+                        print("[RayBan] Inputs error: \(error.description)")
+                    })
+                }
+            } catch {
+                print("[RayBan] Inputs unavailable: \(error)")
+            }
+        }
+
+        let supportsDisplay = Wearables.shared.deviceForIdentifier(deviceId)?.deviceType().supportsDisplay ?? false
+        guard display == nil, supportsDisplay else { return }
+        do {
+            let display = try session.addDisplay()
+            self.display = display
+            streamTokens.append(display.statePublisher.listen { [weak self] state in
+                Task { @MainActor [weak self] in
+                    guard let self, self.display === display else { return }
+                    print("[RayBan] Display state: \(state)")
+                    self.displayReady = state == .started
+                    if state == .started, let view = self.lastDisplayed {
+                        self.lastDisplayed = nil
+                        self.show(view)
+                    }
+                }
+            })
+            display.start()
+        } catch {
+            print("[RayBan] Display unavailable: \(error)")
+        }
+    }
+
+    /// Shows a view on the glasses display. Ignored when there is no display.
+    func show(_ view: FlexBox) {
+        guard let display else { return }
+        guard displayReady else { lastDisplayed = view; return }
+        Task {
+            do { try await display.send(view) } catch { print("[RayBan] Display send failed: \(error)") }
+        }
+    }
+
+    private func detachGlassesUI() {
+        inputsTask?.cancel()
+        inputsTask = nil
+        inputs = nil
+        display?.stop()
+        display = nil
+        displayReady = false
+        lastDisplayed = nil
     }
 
     private func startCamera(on session: DeviceSession) throws {
@@ -240,8 +330,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                     let wasRunning = self.isRunning
                     self.isRunning = false
                     self.clearFrames()
-                    // End the session with its stream, so the next start() begins afresh
-                    if case .error = self.connectionStatus {
+                    // Keep the session for the display and gestures when only the camera failed
+                    if self.display != nil, case .error = self.connectionStatus {
+                        print("[RayBan] Camera stopped; keeping the session for display and gestures")
+                    } else if case .error = self.connectionStatus {
+                        // End the session with its stream, so the next start() begins afresh
                         session.stop()
                     } else {
                         self.connectionStatus = .disconnected
@@ -262,6 +355,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         })
 
         streamTokens.append(stream.errorPublisher.listen { [weak self] error in
+            print("[RayBan] Stream error: \(String(reflecting: error))")
             Task { @MainActor [weak self] in
                 guard let self, self.camera === camera else { return }
                 self.fail(self.formatError(error))
@@ -297,6 +391,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     }
 
     private func sessionEnded() {
+        detachGlassesUI()
         streamTokens.removeAll()
         camera = nil
         isRunning = false
@@ -311,6 +406,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         deviceMonitorTask?.cancel()
         deviceMonitorTask = nil
         // Keep the reference: the next start() waits for this session to finish stopping.
+        detachGlassesUI()
         deviceSession?.stop()
         streamTokens.removeAll()
         camera = nil

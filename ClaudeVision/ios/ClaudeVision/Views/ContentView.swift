@@ -117,6 +117,12 @@ struct ContentView: View {
                     .padding(.bottom, 8)
             }
         }
+        #if DEBUG
+        .overlay(alignment: .top) {
+            GlassesSimulatorOverlay(connect: { viewModel.useGlassesNow() }, demoReply: { viewModel.simulateGlassesReply() })
+                .padding(.top, 140)
+        }
+        #endif
         .sheet(isPresented: $showSettings) {
             SettingsView(
                 config: $viewModel.config,

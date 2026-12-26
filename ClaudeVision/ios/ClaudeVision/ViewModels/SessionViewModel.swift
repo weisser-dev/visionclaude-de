@@ -68,7 +68,8 @@ class SessionViewModel: ObservableObject {
     let speechManager = SpeechManager()
     let cameraManager = CameraManager()
     let rayBanManager = RayBanManager()
-    private var cancellables = Set<AnyCancellable>()
+    var cancellables = Set<AnyCancellable>()
+    let glassesUI = GlassesUIState()
 
     // How long to wait for Claude before accepting another question
     private static let replyTimeout: TimeInterval = 60
@@ -81,6 +82,7 @@ class SessionViewModel: ObservableObject {
         setupBridgeCallbacks()
         setupCodeDetection()
         setupRemoteCommands()
+        setupGlassesUI()
         rayBanManager.startMonitoringRegistration()
         speechManager.setLanguage(config.languageCode)
         speechManager.configureElevenLabs(
