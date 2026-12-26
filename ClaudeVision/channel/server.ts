@@ -2,10 +2,10 @@
 /**
  * VisionClaude Channel for Claude Code.
  *
- * Bridges an iOS app (camera + voice + Meta Ray-Ban glasses) into a running
+ * Bridges a phone app (iPhone or Android: camera + voice; Meta Ray-Ban glasses on iPhone) into a running
  * Claude Code session via the MCP channel contract. Messages from the phone
  * arrive over WebSocket/HTTP and are pushed as channel notifications. Claude
- * replies via the reply tool, which forwards back to the iOS app.
+ * replies via the reply tool, which forwards back to the phone app.
  *
  * Supports:
  *  - Text messages (voice transcriptions)
@@ -82,7 +82,7 @@ function checkAuth(req: Request): boolean {
 
 function unauthorized(): Response {
   return Response.json(
-    { error: 'unauthorized', hint: 'Set the channel token in iOS app Settings → Channel Token' },
+    { error: 'unauthorized', hint: 'Set the channel token in the phone app: Settings → Channel Token' },
     { status: 401 }
   )
 }
@@ -104,8 +104,8 @@ function logActivity(entry: ActivityEntry) {
   if (activityLog.length > 50) activityLog.length = 50
 }
 
-function cleanSource(v: unknown): 'iphone' | 'rayban' {
-  return v === 'rayban' ? 'rayban' : 'iphone'
+function cleanSource(v: unknown): 'iphone' | 'android' | 'rayban' {
+  return v === 'rayban' || v === 'android' ? v : 'iphone'
 }
 const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.heic']
 
@@ -163,7 +163,7 @@ const mcp = new Server(
       experimental: { 'claude/channel': {} },
     },
     instructions: [
-      'VisionClaude bridges an iOS app with camera, voice, and Meta Ray-Ban glasses.',
+      'VisionClaude bridges a phone app (iPhone or Android) with camera and voice, plus Meta Ray-Ban glasses on iPhone.',
       '',
       'Messages arrive as <channel source="visionclaude" ...>.',
       'If the tag has a file_path attribute, Read that file — it is an image from the phone camera or glasses.',
@@ -183,9 +183,9 @@ const mcp = new Server(
       `- If lang is missing, use ${DEFAULT_LANGUAGE} (${LANGUAGE_NAMES[DEFAULT_LANGUAGE.slice(0, 2)] ?? DEFAULT_LANGUAGE}).`,
       '- German replies: natural spoken German, informal "du", no English filler words.',
       '',
-      'Reply ONLY through the reply tool — your transcript output never reaches the iOS app.',
+      'Reply ONLY through the reply tool — your transcript output never reaches the phone app.',
       'Keep replies concise (1-3 sentences) for voice responses unless asked for detail.',
-      `The iOS app connects via WebSocket at ws://localhost:${PORT}/ws.`,
+      `The phone app connects via WebSocket at ws://localhost:${PORT}/ws.`,
     ].join('\n'),
   },
 )
@@ -195,7 +195,7 @@ mcp.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: 'reply',
-      description: 'Send a text reply to the VisionClaude iOS app. If ElevenLabs is configured, TTS audio is generated automatically.',
+      description: 'Send a text reply to the VisionClaude phone app. If ElevenLabs is configured, TTS audio is generated automatically.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -268,11 +268,11 @@ mcp.setRequestHandler(CallToolRequestSchema, async req => {
 // Connect MCP over stdio
 await mcp.connect(new StdioServerTransport())
 
-// ── Deliver messages from iOS to Claude ─────────────────────────────────────
+// ── Deliver messages from the phone to Claude ───────────────────────────────
 function deliver(
   id: string,
   text: string,
-  source: 'iphone' | 'rayban',
+  source: 'iphone' | 'android' | 'rayban',
   image?: { path: string; name: string },
   lang: string = DEFAULT_LANGUAGE,
 ): void {
@@ -376,7 +376,7 @@ Bun.serve({
       return unauthorized()
     }
 
-    // ── Image upload from iOS app ───────────────────────────────────────
+    // ── Image upload from the phone app ─────────────────────────────────
     if (url.pathname === '/upload' && req.method === 'POST') {
       return (async () => {
         const form = await req.formData()
@@ -563,7 +563,7 @@ log(`   TTS:       ${ELEVENLABS_KEY ? '✅ ElevenLabs configured' : '❌ No Elev
 log(``)
 log(`   🔐 Channel Token: ${CHANNEL_TOKEN}`)
 log(`   Dashboard:  http://localhost:${PORT}`)
-log(`   Enter token in iOS app → Settings → Channel Token`)
+log(`   Enter token in the phone app → Settings → Channel Token`)
 
 // Auto-open dashboard in default browser
 if (process.platform === 'darwin' && !process.env.VISIONCLAUDE_NO_BROWSER) {
