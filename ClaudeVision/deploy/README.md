@@ -37,7 +37,7 @@ docker exec visionclaude cat /home/claude/.claude/channels/visionclaude/.channel
   Bis sie bestätigt ist, lauscht Port 18790 nicht. Also: `tmux attach`, Enter, `Ctrl-b d`.
 - Der Docker-Healthcheck meldet den Container dann als `unhealthy` und nennt den Grund
   (sichtbar in `docker ps` und in Dashboards, die den Health-Status zeigen):
-  `docker inspect visionclaude --format '{{(index .State.Health.Log 0).Output}}'`
+  `docker inspect visionclaude --format '{{.State.Health.Status}}: {{range .State.Health.Log}}{{.Output}}{{end}}'`
 
 ## Sprache
 
