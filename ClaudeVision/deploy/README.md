@@ -48,6 +48,13 @@ docker exec visionclaude cat /home/claude/.claude/channels/visionclaude/.channel
 - Spracherkennung (Apple Speech) und Apple-Sprachausgabe laufen in der gewählten Sprache;
   ElevenLabs Flash v2.5 ist mehrsprachig.
 
+## Modell
+
+In der App unter Einstellungen → Claude-Modell (Sonnet, Opus, Haiku). Der Server tippt `/model <name>`
+in die laufende Claude-Code-Sitzung im tmux und speichert die Wahl in
+`~/.claude/channels/visionclaude/model`; das Startskript übergibt sie nach Neustarts an `claude --model`.
+Ohne gespeicherte Wahl gilt `"model": "sonnet"` aus `deploy/workspace/.claude/settings.json`.
+
 ## Hostname mit TLS (optional)
 
 Steht ein Reverse-Proxy mit Zertifikat davor, in der App **Port 443** eintragen: Dann nutzt sie

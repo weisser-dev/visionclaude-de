@@ -17,8 +17,9 @@
 </h1>
 
 <p align="center">
-<b>Let Claude see the world through your eyes</b><br>
-<sub>Built by <a href="https://github.com/mrdulasolutions">@mrdulasolutions</a></sub>
+<b>VisionClaude v2 — let Claude see the world through your eyes</b><br>
+<sub>Successor of <a href="https://github.com/mrdulasolutions/visionclaude">mrdulasolutions/visionclaude</a> by <a href="https://github.com/mrdulasolutions">@mrdulasolutions</a>, continued by <a href="https://github.com/weisser-dev">@weisser-dev</a></sub><br>
+<a href="https://weisser-dev.github.io/visionclaude-v2/"><b>Website and glasses preview →</b></a>
 </p>
 
 <p align="center">
@@ -39,15 +40,63 @@ iPhone/Glasses  ──→  Channel Plugin  ──→  Claude Code (Opus)
                                           Full Cowork session
 ```
 
-## Deutsch / German (this fork)
+## VisionClaude v2
 
-This fork (`visionclaude-de`) adds German end to end:
+The original [VisionClaude](https://github.com/mrdulasolutions/visionclaude) has had no commits since
+May 2026 and its pull requests went unanswered. **VisionClaude v2** continues it: it keeps the same
+channel protocol, so existing setups keep working, and merges the open community pull requests.
 
-- **App UI in German** (String Catalog `Localizable.xcstrings`, permission prompts in `InfoPlist.xcstrings`); follows the device language.
-- **Language setting** (Settings → Voice & Speech → Language: Deutsch / English, default = device language) drives Apple speech recognition, Apple TTS and Claude's reply language.
-- **Claude replies in that language:** every message carries `lang` (e.g. `de-DE`); the channel server passes it on as a `lang` attribute and instructs Claude to answer in it. Fallback: `VISIONCLAUDE_LANGUAGE` (default `en-US`).
-- **Linux/Docker deployment** of channel mode on a home server, plus `wss`/`https` when the port is 443 (TLS reverse proxy): see [`ClaudeVision/deploy/README.md`](ClaudeVision/deploy/README.md).
-- Meta Wearables DAT SDK pinned to `0.5.0`: 0.6+ renamed/changed the stream API the app uses.
+### What v2 adds
+
+- **Language selection** (Settings → Voice & Speech → Language, default = device language). It drives
+  speech recognition, Apple TTS and Claude's reply language: every message carries `lang` (e.g. `de-DE`),
+  and the channel server tells Claude to answer in it. Server fallback: `VISIONCLAUDE_LANGUAGE`.
+- **German app** (String Catalogs for the UI and the permission prompts), ready for more languages.
+- **Model selection in the app** (Settings → Claude Model: Sonnet, Opus, Haiku). The server switches the
+  running Claude Code session live and keeps the choice across restarts (`POST /config/model`).
+- **Run it on a home server:** Docker image for channel mode (Claude Code in tmux, restart loop,
+  health check that reports when Claude Code waits for input). See
+  [`ClaudeVision/deploy/README.md`](ClaudeVision/deploy/README.md).
+- **TLS:** port 443 makes the app use `https`/`wss`, so it works behind a reverse proxy with a certificate.
+- **Meta Wearables SDK 1.2.0:** Ray-Ban Meta Gen 3 and Oakley Meta HSTN; leaving `META_APP_ID` empty
+  uses Meta's Developer Mode, no app registration needed for testing.
+- **Android app** (phone camera) in [`ClaudeVision/android`](ClaudeVision/android).
+- **Security fixes:** `/token` only for loopback peers, no AppleScript injection in `/send-sms`, safe
+  file names, no committed local config, Gateway Mode bound to localhost without an API key.
+
+### Merged from the original repository
+
+| Original PR | Author | In v2 |
+|---|---|---|
+| [#6](https://github.com/mrdulasolutions/visionclaude/pull/6) Security fixes in the channel server | @dylancaponi | merged |
+| [#7](https://github.com/mrdulasolutions/visionclaude/pull/7) Android app | @Ledzz | merged |
+| [#8](https://github.com/mrdulasolutions/visionclaude/pull/8) Remove local config, Gateway only local | @Se9uencer | merged |
+| [#12](https://github.com/mrdulasolutions/visionclaude/pull/12) Meta Wearables SDK 1.2.0, Oakley Meta HSTN | @ashikchettri | merged |
+| [#10](https://github.com/mrdulasolutions/visionclaude/pull/10) Meta Wearables SDK 1.1.1 (Ray-Ban Gen 3) | @rafcopy | superseded by #12 |
+| [#11](https://github.com/mrdulasolutions/visionclaude/pull/11) PWA client with TTS | @Rudson-Oliveira | not merged: forwards every message to an external service by default, `/tts` without token |
+
+### Taken from forks
+
+We went through the 114 forks; these changes are in v2 (commit messages keep the original authors):
+
+| Fork | Change |
+|---|---|
+| [aseeras](https://github.com/aseeras/visionclaude) | Only one WebSocket connection (each drop used to double them); HTTP over Tailscale MagicDNS (`*.ts.net`) |
+| [ashikchettri](https://github.com/ashikchettri/visionclaude) | Say "stop" (or "stopp") to interrupt; Read & Translate mode (answers in your language); new questions accepted when an answer never arrives; camera source remembered |
+| [soothslayer](https://github.com/soothslayer/visionclaude) | Idea: a tap on the glasses touchpad (play/pause) interrupts Claude or starts/stops listening |
+
+Candidates for later: "Hey Claude" wake word and several hosts
+([mattwhispell](https://github.com/mattwhispell/visionclaude),
+[aabdurmohammed-source](https://github.com/aabdurmohammed-source/visionclaude)), glasses camera only on demand to
+save battery ([stormbreaker6](https://github.com/stormbreaker6/visionclaude)), Meta Display cards via `MWDATDisplay`
+([lamardealmaker](https://github.com/lamardealmaker/visionclaude)), unsigned IPA build in GitHub Actions (many forks).
+
+### Roadmap
+
+- **Meta Ray-Ban Display:** show Claude's replies on the in-lens display.
+- **Gesture control with the Meta Neural Band:** start/stop listening, interrupt, take a photo, switch mode
+  (a tap on the glasses touchpad already interrupts or toggles listening).
+- More languages, and picking the model per vision mode.
 
 ## Quick Start (5 minutes)
 
@@ -119,6 +168,8 @@ Open the VisionClaude app on your iPhone, go to **Settings**, and enter:
 
 Tap **Connect**. You should see a green status indicator — you're now talking directly to your Claude Code session.
 
+On an Android phone, build and install the app from `ClaudeVision/android` (its README has the steps) and enter the same values. It uses the phone's camera; Ray-Ban glasses aren't supported on Android yet.
+
 ### Step 5: Start Talking
 
 Point your camera at something and say *"What am I looking at?"* — Claude describes it. Say *"Email this to my team"* — Claude uses your email MCP tool. Every tool and skill in your Cowork session is available through voice.
@@ -136,7 +187,7 @@ Point your camera at something and say *"What am I looking at?"* — Claude desc
 ### Voice
 - **STT**: Apple Speech Recognition (on-device, privacy-first)
 - **TTS**: ElevenLabs Flash v2.5 with 10 selectable voices, or Apple TTS fallback
-- Tap-to-interrupt: stop Claude mid-sentence
+- Interrupt: say *"Stop"* or tap the mic button while Claude is speaking, then ask your next question (saying "Stop" works with the Apple voices)
 - Bluetooth mic routing for hands-free glasses operation
 - Configurable from the web dashboard or iOS app settings
 
@@ -184,6 +235,12 @@ claude --dangerously-load-development-channels "server:visionclaude" \
 ```
 
 **Full hands-free** (use with care — skips ALL prompts):
+
+> **WARNING:** In this mode, Claude Code does not ask before it uses a tool.
+> A person who has the channel token can then control all tools in your session.
+> Text in a camera image can also give instructions to Claude.
+> Use this mode only on a private network that you control.
+
 ```bash
 claude --dangerously-load-development-channels "server:visionclaude" \
   -p bypassPermissions
@@ -202,6 +259,10 @@ npm install && npm run build && npm start
 ```
 
 Gateway Mode auto-discovers MCP servers from your Claude Desktop config and skills from your local repos. It uses the Claude API directly instead of going through Claude Code.
+
+If you do not set `GATEWAY_API_KEY` in `.env`, the gateway accepts connections only from this computer.
+To accept connections from other devices, set `GATEWAY_API_KEY`.
+Each request must then send the key in the `X-Gateway-Key` header.
 
 ### Adding MCP Servers (Gateway Mode)
 
@@ -288,6 +349,7 @@ ClaudeVision/
 │   │   ├── skill-loader.ts     # SKILL.md auto-discovery
 │   │   └── routes/             # REST endpoints
 │   └── skills/                 # Built-in skills
+├── android/                    # Android app (Kotlin/Compose, phone camera)
 ├── ios/                        # iOS app (Swift/SwiftUI)
 │   ├── Models/                 # Config, API types
 │   ├── Services/               # Camera, speech, Ray-Ban, bridge

@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import UIKit
+import MediaPlayer
 
 enum SessionState: String {
     case disconnected = "Disconnected"
@@ -45,8 +46,13 @@ class SessionViewModel: ObservableObject {
     }
 
     // Frame sources
-    @Published var activeFrameSource: FrameSourceType = .iPhone {
-        didSet { switchFrameSource() }
+    private static let useGlassesKey = "useGlassesCamera"
+    @Published var activeFrameSource: FrameSourceType =
+        UserDefaults.standard.bool(forKey: SessionViewModel.useGlassesKey) ? .rayBan : .iPhone {
+        didSet {
+            UserDefaults.standard.set(activeFrameSource == .rayBan, forKey: Self.useGlassesKey)
+            switchFrameSource()
+        }
     }
     @Published var frameSourceStatus: FrameSourceStatus = .disconnected
     @Published var rayBanFrame: UIImage?
@@ -64,12 +70,17 @@ class SessionViewModel: ObservableObject {
     let rayBanManager = RayBanManager()
     private var cancellables = Set<AnyCancellable>()
 
+    // How long to wait for Claude before accepting another question
+    private static let replyTimeout: TimeInterval = 60
+    private var replyTimeoutTask: Task<Void, Never>?
+
     init(config: ClaudeConfig = ClaudeConfig.load()) {
         self.config = config
         self.bridge = ClaudeBridge(config: config)
         setupBindings()
         setupBridgeCallbacks()
         setupCodeDetection()
+        setupRemoteCommands()
         rayBanManager.startMonitoringRegistration()
         speechManager.setLanguage(config.languageCode)
         speechManager.configureElevenLabs(
@@ -91,10 +102,35 @@ class SessionViewModel: ObservableObject {
             }
             .store(in: &cancellables)
 
+        // The SDK can confirm registration after the app has connected, so start the glasses then
+        rayBanManager.$isRegistered
+            .removeDuplicates()
+            .filter { $0 }
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self, self.isConnected, self.activeFrameSource == .rayBan else { return }
+                self.startActiveFrameSource()
+            }
+            .store(in: &cancellables)
+
         // Forward bridge connection state
         bridge.$isConnected
             .receive(on: RunLoop.main)
             .assign(to: &$isConnected)
+
+        // The answer may never arrive if the connection drops, so stop waiting for it
+        bridge.$isConnected
+            .removeDuplicates()
+            .filter { !$0 }
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self, self.isProcessing else { return }
+                self.stopWaitingForReply()
+                self.state = .idle
+                self.errorMessage = String(localized: "The connection to the server dropped. Ask again once it reconnects.")
+                self.speechManager.speak(String(localized: "I lost the connection to the server. Please ask again in a moment."))
+            }
+            .store(in: &cancellables)
 
         bridge.$mode
             .receive(on: RunLoop.main)
@@ -110,7 +146,10 @@ class SessionViewModel: ObservableObject {
                 guard let self else { return }
 
                 self.transcript.append(TranscriptMessage(role: .assistant, text: text))
-                self.isProcessing = false
+                self.stopWaitingForReply()
+                self.errorMessage = nil
+                // A late answer can arrive while listening again; don't let the mic hear it
+                if self.speechManager.isListening { self.speechManager.stopListening() }
 
                 if let audioUrl, let url = URL(string: audioUrl) {
                     // Play TTS audio from channel server
@@ -137,6 +176,7 @@ class SessionViewModel: ObservableObject {
                     self.state = .idle
                     self.errorMessage = nil
                     try? AudioSessionManager.shared.configureForVoiceChat()
+                    if self.activeFrameSource == .rayBan { self.retryGlassesMicRouting() }
                     self.startActiveFrameSource()
                 }
             }
@@ -218,6 +258,7 @@ class SessionViewModel: ObservableObject {
     }
 
     func disconnect() {
+        stopWaitingForReply()
         speechManager.stopListening()
         speechManager.stopSpeaking()
         cameraManager.stop()
@@ -240,13 +281,7 @@ class SessionViewModel: ObservableObject {
         if activeFrameSource == .rayBan {
             // Reconfigure audio session for Bluetooth, then route mic
             try? AudioSessionManager.shared.configureForVoiceChat()
-            // Retry mic routing after DAT SDK has had time to set up streaming
-            // The SDK may reset the audio route when it starts
-            for delay in [0.5, 1.5, 3.0] {
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                    AudioSessionManager.shared.routeToBluetoothMicIfAvailable()
-                }
-            }
+            retryGlassesMicRouting()
             if isConnected && !speechManager.isListening {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
                     self?.startListening()
@@ -254,6 +289,15 @@ class SessionViewModel: ObservableObject {
             }
         }
         startActiveFrameSource()
+    }
+
+    /// The DAT SDK may reset the audio route when streaming starts, so route the mic again afterwards.
+    private func retryGlassesMicRouting() {
+        for delay in [0.5, 1.5, 3.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                AudioSessionManager.shared.routeToBluetoothMicIfAvailable()
+            }
+        }
     }
 
     private func startActiveFrameSource() {
@@ -277,11 +321,36 @@ class SessionViewModel: ObservableObject {
     // MARK: - Interrupt
 
     func interruptSpeaking() {
+        state = .idle  // so the end of speech doesn't also restart listening
         speechManager.stopSpeaking()
         print("[Session] Speaking interrupted by user — resuming listening")
         // Brief delay for audio session to settle after stopping playback
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             self?.startListening()
+        }
+    }
+
+    // MARK: - Glasses / headset taps
+
+    /// A tap on the glasses touchpad (or a headset button) arrives as a play/pause media command.
+    /// While Claude speaks it interrupts; otherwise it starts or stops listening.
+    private func setupRemoteCommands() {
+        UIApplication.shared.beginReceivingRemoteControlEvents()
+        let center = MPRemoteCommandCenter.shared()
+        for command in [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand] {
+            command.isEnabled = true
+            command.addTarget { [weak self] _ in
+                Task { @MainActor in self?.handleTap() }
+                return .success
+            }
+        }
+    }
+
+    func handleTap() {
+        if speechManager.isSpeaking {
+            interruptSpeaking()
+        } else {
+            toggleListening()
         }
     }
 
@@ -305,7 +374,7 @@ class SessionViewModel: ObservableObject {
             state = .listening
             errorMessage = nil
         } catch {
-            errorMessage = "Mic: \(error.localizedDescription)"
+            errorMessage = String(localized: "Mic: \(error.localizedDescription)")
         }
     }
 
@@ -317,6 +386,15 @@ class SessionViewModel: ObservableObject {
         speechManager.onSpeechPause = { [weak self] text in
             Task { @MainActor in
                 await self?.handleUserSpeech(text)
+            }
+        }
+
+        speechManager.onStopWord = { [weak self] in
+            guard let self else { return }
+            if self.state == .speaking, self.isConnected {
+                self.interruptSpeaking()
+            } else {
+                self.speechManager.stopSpeaking()
             }
         }
 
@@ -339,8 +417,18 @@ class SessionViewModel: ObservableObject {
     }
 
     private func handleUserSpeech(_ text: String) async {
-        guard !isProcessing else { return }
+        guard !isProcessing else {
+            errorMessage = String(localized: "Still waiting for the last answer.")
+            return
+        }
+        if bridge.mode == .channel && !bridge.isConnected {
+            state = .idle
+            errorMessage = String(localized: "Not connected to the server, so that question wasn't sent.")
+            speechManager.speak(String(localized: "I'm not connected to the server, so that wasn't sent."))
+            return
+        }
         isProcessing = true
+        if bridge.mode == .channel { startReplyTimeout() }
 
         transcript.append(TranscriptMessage(role: .user, text: text))
         currentTranscription = ""
@@ -398,6 +486,27 @@ class SessionViewModel: ObservableObject {
             }
             isProcessing = false
         }
+    }
+
+    private func startReplyTimeout() {
+        replyTimeoutTask?.cancel()
+        replyTimeoutTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.replyTimeout))
+            guard !Task.isCancelled, let self, self.isProcessing else { return }
+            print("[Session] No reply after \(Int(Self.replyTimeout))s, accepting questions again")
+            self.stopWaitingForReply()
+            // A late answer is still shown and spoken
+            self.errorMessage = String(localized: "No answer yet. Check whether Claude Code needs your approval on the server, or ask again.")
+            self.state = .speaking
+            self.speechManager.speak(String(localized: "I haven't had an answer yet. You can ask again."))
+            self.observeSpeechCompletion()
+        }
+    }
+
+    private func stopWaitingForReply() {
+        replyTimeoutTask?.cancel()
+        replyTimeoutTask = nil
+        isProcessing = false
     }
 
     private func observeSpeechCompletion() {

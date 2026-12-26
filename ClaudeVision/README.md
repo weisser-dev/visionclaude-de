@@ -109,6 +109,8 @@ Open the VisionClaude app on your iPhone, go to **Settings**, and enter:
 
 Tap **Connect**. You should see a green status indicator — you're now talking directly to your Claude Code session.
 
+On an Android phone, build and install the app from `ClaudeVision/android` (its README has the steps) and enter the same values. It uses the phone's camera; Ray-Ban glasses aren't supported on Android yet.
+
 ### Step 5: Start Talking
 
 Point your camera at something and say *"What am I looking at?"* — Claude describes it. Say *"Email this to my team"* — Claude uses your email MCP tool. Every tool and skill in your Cowork session is available through voice.
@@ -126,7 +128,7 @@ Point your camera at something and say *"What am I looking at?"* — Claude desc
 ### Voice
 - **STT**: Apple Speech Recognition (on-device, privacy-first)
 - **TTS**: ElevenLabs Flash v2.5 with 10 selectable voices, or Apple TTS fallback
-- Tap-to-interrupt: stop Claude mid-sentence
+- Interrupt: say *"Stop"* or tap the mic button while Claude is speaking, then ask your next question (saying "Stop" works with the Apple voices)
 - Bluetooth mic routing for hands-free glasses operation
 - Configurable from the web dashboard or iOS app settings
 
@@ -174,6 +176,12 @@ claude --dangerously-load-development-channels "server:visionclaude" \
 ```
 
 **Full hands-free** (use with care — skips ALL prompts):
+
+> **WARNING:** In this mode, Claude Code does not ask before it uses a tool.
+> A person who has the channel token can then control all tools in your session.
+> Text in a camera image can also give instructions to Claude.
+> Use this mode only on a private network that you control.
+
 ```bash
 claude --dangerously-load-development-channels "server:visionclaude" \
   -p bypassPermissions
@@ -192,6 +200,10 @@ npm install && npm run build && npm start
 ```
 
 Gateway Mode auto-discovers MCP servers from your Claude Desktop config and skills from your local repos. It uses the Claude API directly instead of going through Claude Code.
+
+If you do not set `GATEWAY_API_KEY` in `.env`, the gateway accepts connections only from this computer.
+To accept connections from other devices, set `GATEWAY_API_KEY`.
+Each request must then send the key in the `X-Gateway-Key` header.
 
 ### Adding MCP Servers (Gateway Mode)
 
@@ -278,6 +290,7 @@ ClaudeVision/
 │   │   ├── skill-loader.ts     # SKILL.md auto-discovery
 │   │   └── routes/             # REST endpoints
 │   └── skills/                 # Built-in skills
+├── android/                    # Android app (Kotlin/Compose, phone camera)
 ├── ios/                        # iOS app (Swift/SwiftUI)
 │   ├── Models/                 # Config, API types
 │   ├── Services/               # Camera, speech, Ray-Ban, bridge

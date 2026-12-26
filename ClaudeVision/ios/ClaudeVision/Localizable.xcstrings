@@ -209,6 +209,16 @@
         }
       }
     },
+    "Claude Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude-Modell"
+          }
+        }
+      }
+    },
     "Color": {
       "localizations": {
         "de": {
@@ -235,6 +245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brille über Meta AI verbinden"
+          }
+        }
+      }
+    },
+    "Connect to the server to pick a model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde dich mit dem Server, um ein Modell zu wählen."
           }
         }
       }
@@ -285,6 +305,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopiert!"
+          }
+        }
+      }
+    },
+    "Could not change the model: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell konnte nicht geändert werden: %@"
+          }
+        }
+      }
+    },
+    "Could not open the glasses camera. Try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillenkamera konnte nicht geöffnet werden. Versuch es erneut."
           }
         }
       }
@@ -469,6 +509,26 @@
         }
       }
     },
+    "Fast and smart. Best for voice and camera.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnell und klug. Am besten für Sprache und Kamera."
+          }
+        }
+      }
+    },
+    "Fastest, for quick and simple questions.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am schnellsten, für kurze, einfache Fragen."
+          }
+        }
+      }
+    },
     "Frame Interval": {
       "localizations": {
         "de": {
@@ -519,6 +579,16 @@
         }
       }
     },
+    "Glasses battery too low to stream.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akku der Brille zu schwach zum Streamen."
+          }
+        }
+      }
+    },
     "Glasses disconnected. Check Bluetooth.": {
       "localizations": {
         "de": {
@@ -529,12 +599,32 @@
         }
       }
     },
+    "Glasses need a software update. Update them in the Meta AI app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Brille braucht ein Software-Update. Aktualisiere sie in der Meta-AI-App."
+          }
+        }
+      }
+    },
     "Glasses not found. Power on and open hinges.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Brille nicht gefunden. Einschalten und Bügel öffnen."
+          }
+        }
+      }
+    },
+    "Glasses overheating. Let them cool down.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brille überhitzt. Lass sie abkühlen."
           }
         }
       }
@@ -579,12 +669,42 @@
         }
       }
     },
+    "I haven't had an answer yet. You can ask again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe noch keine Antwort bekommen. Du kannst noch mal fragen."
+          }
+        }
+      }
+    },
+    "I lost the connection to the server. Please ask again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung zum Server ist weg. Frag bitte gleich noch mal."
+          }
+        }
+      }
+    },
     "I scanned a %@ code: %@. What is this?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ich habe einen %@-Code gescannt: %@. Was ist das?"
+          }
+        }
+      }
+    },
+    "I'm not connected to the server, so that wasn't sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin nicht mit dem Server verbunden, das wurde nicht gesendet."
           }
         }
       }
@@ -769,6 +889,16 @@
         }
       }
     },
+    "Mic: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon: %@"
+          }
+        }
+      }
+    },
     "Mode Name": {
       "localizations": {
         "de": {
@@ -789,6 +919,16 @@
         }
       }
     },
+    "Most capable, takes longer to answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am stärksten, antwortet langsamer."
+          }
+        }
+      }
+    },
     "New Custom Mode": {
       "localizations": {
         "de": {
@@ -805,6 +945,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kein Gerät"
+          }
+        }
+      }
+    },
+    "No answer yet. Check whether Claude Code needs your approval on the server, or ask again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Antwort. Prüf, ob Claude Code auf dem Server eine Freigabe braucht, oder frag noch mal."
           }
         }
       }
@@ -835,6 +985,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht registriert"
+          }
+        }
+      }
+    },
+    "Not connected to the server, so that question wasn't sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zum Server, die Frage wurde nicht gesendet."
           }
         }
       }
@@ -919,6 +1079,16 @@
         }
       }
     },
+    "Put the glasses on, then try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setz die Brille auf und versuch es erneut."
+          }
+        }
+      }
+    },
     "QR Scanner": {
       "localizations": {
         "de": {
@@ -945,6 +1115,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ray-Ban einrichten"
+          }
+        }
+      }
+    },
+    "Read & Translate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen & Übersetzen"
           }
         }
       }
@@ -1039,6 +1219,16 @@
         }
       }
     },
+    "Read this to me": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lies mir das vor"
+          }
+        }
+      }
+    },
     "Ready": {
       "localizations": {
         "de": {
@@ -1129,6 +1319,16 @@
         }
       }
     },
+    "Saved. Applies when Claude Code starts next.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeichert. Gilt ab dem nächsten Start von Claude Code."
+          }
+        }
+      }
+    },
     "Scan this code": {
       "localizations": {
         "de": {
@@ -1145,6 +1345,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diesen Beleg scannen"
+          }
+        }
+      }
+    },
+    "Server error": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serverfehler"
           }
         }
       }
@@ -1219,6 +1429,16 @@
         }
       }
     },
+    "Still waiting for the last answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte noch auf die letzte Antwort."
+          }
+        }
+      }
+    },
     "Stream: %@": {
       "localizations": {
         "de": {
@@ -1235,6 +1455,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorgeschlagene Sprachbefehle, die in diesem Modus angezeigt werden."
+          }
+        }
+      }
+    },
+    "Switched. The next answer comes from the new model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umgestellt. Die nächste Antwort kommt vom neuen Modell."
+          }
+        }
+      }
+    },
+    "Switches the model of the Claude Code session on the server. Your choice is kept across restarts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechselt das Modell der Claude-Code-Sitzung auf dem Server. Die Auswahl bleibt auch nach Neustarts erhalten."
           }
         }
       }
@@ -1279,6 +1519,16 @@
         }
       }
     },
+    "Tap 'Connect Glasses' in Settings to register with Meta AI first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe zuerst in den Einstellungen auf „Brille verbinden“, um dich bei Meta AI zu registrieren."
+          }
+        }
+      }
+    },
     "Tap Connect to establish a session": {
       "localizations": {
         "de": {
@@ -1299,6 +1549,16 @@
         }
       }
     },
+    "The connection to the server dropped. Ask again once it reconnects.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung zum Server ist abgebrochen. Frag noch mal, sobald sie wieder steht."
+          }
+        }
+      }
+    },
     "Thinking": {
       "localizations": {
         "de": {
@@ -1309,12 +1569,32 @@
         }
       }
     },
+    "Translate this": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetz das"
+          }
+        }
+      }
+    },
     "Unknown glasses error.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Unbekannter Fehler der Brille."
+          }
+        }
+      }
+    },
+    "Update the glasses integration in Meta AI → App connections.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiere die Brillen-Integration in Meta AI → App-Verbindungen."
           }
         }
       }
@@ -1385,6 +1665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was steht in diesem QR-Code?"
+          }
+        }
+      }
+    },
+    "What does this sign say?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was steht auf dem Schild?"
           }
         }
       }
@@ -1475,6 +1765,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Welcher Leitungsquerschnitt?"
+          }
+        }
+      }
+    },
+    "What's on this menu?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was steht auf der Speisekarte?"
           }
         }
       }
