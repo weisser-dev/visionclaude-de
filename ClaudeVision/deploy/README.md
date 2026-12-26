@@ -50,9 +50,10 @@ docker exec visionclaude cat /home/claude/.claude/channels/visionclaude/.channel
 
 ## Modell
 
-Das Modell steht in `deploy/workspace/.claude/settings.json` (`"model": "sonnet"`, schnell genug für
-Sprache und Kamera). Ändern: Wert anpassen (`opus`, `sonnet`, `haiku` oder eine volle Modell-ID) und
-den Container neu bauen. `/model` im tmux gilt nur bis zum nächsten Neustart von Claude Code.
+In der App unter Einstellungen → Claude-Modell (Sonnet, Opus, Haiku). Der Server tippt `/model <name>`
+in die laufende Claude-Code-Sitzung im tmux und speichert die Wahl in
+`~/.claude/channels/visionclaude/model`; das Startskript übergibt sie nach Neustarts an `claude --model`.
+Ohne gespeicherte Wahl gilt `"model": "sonnet"` aus `deploy/workspace/.claude/settings.json`.
 
 ## Hostname mit TLS (optional)
 
