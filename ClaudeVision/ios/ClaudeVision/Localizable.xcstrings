@@ -289,6 +289,16 @@
         }
       }
     },
+    "Could not open the glasses camera. Try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillenkamera konnte nicht geöffnet werden. Versuch es erneut."
+          }
+        }
+      }
+    },
     "Count these items": {
       "localizations": {
         "de": {
@@ -519,6 +529,16 @@
         }
       }
     },
+    "Glasses battery too low to stream.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akku der Brille zu schwach zum Streamen."
+          }
+        }
+      }
+    },
     "Glasses disconnected. Check Bluetooth.": {
       "localizations": {
         "de": {
@@ -529,12 +549,32 @@
         }
       }
     },
+    "Glasses need a software update. Update them in the Meta AI app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Brille braucht ein Software-Update. Aktualisiere sie in der Meta-AI-App."
+          }
+        }
+      }
+    },
     "Glasses not found. Power on and open hinges.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Brille nicht gefunden. Einschalten und Bügel öffnen."
+          }
+        }
+      }
+    },
+    "Glasses overheating. Let them cool down.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brille überhitzt. Lass sie abkühlen."
           }
         }
       }
@@ -919,6 +959,16 @@
         }
       }
     },
+    "Put the glasses on, then try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setz die Brille auf und versuch es erneut."
+          }
+        }
+      }
+    },
     "QR Scanner": {
       "localizations": {
         "de": {
@@ -1279,6 +1329,16 @@
         }
       }
     },
+    "Tap 'Connect Glasses' in Settings to register with Meta AI first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe zuerst in den Einstellungen auf „Brille verbinden“, um dich bei Meta AI zu registrieren."
+          }
+        }
+      }
+    },
     "Tap Connect to establish a session": {
       "localizations": {
         "de": {
@@ -1315,6 +1375,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unbekannter Fehler der Brille."
+          }
+        }
+      }
+    },
+    "Update the glasses integration in Meta AI → App connections.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiere die Brillen-Integration in Meta AI → App-Verbindungen."
           }
         }
       }
