@@ -17,8 +17,8 @@
 </h1>
 
 <p align="center">
-<b>Let Claude see the world through your eyes</b><br>
-<sub>Built by <a href="https://github.com/mrdulasolutions">@mrdulasolutions</a></sub>
+<b>VisionClaude v2 — let Claude see the world through your eyes</b><br>
+<sub>Successor of <a href="https://github.com/mrdulasolutions/visionclaude">mrdulasolutions/visionclaude</a> by <a href="https://github.com/mrdulasolutions">@mrdulasolutions</a>, continued by <a href="https://github.com/weisser-dev">@weisser-dev</a></sub>
 </p>
 
 <p align="center">
@@ -39,15 +39,46 @@ iPhone/Glasses  ──→  Channel Plugin  ──→  Claude Code (Opus)
                                           Full Cowork session
 ```
 
-## Deutsch / German (this fork)
+## VisionClaude v2
 
-This fork (`visionclaude-de`) adds German end to end:
+The original [VisionClaude](https://github.com/mrdulasolutions/visionclaude) has had no commits since
+May 2026 and its pull requests went unanswered. **VisionClaude v2** continues it: it keeps the same
+channel protocol, so existing setups keep working, and merges the open community pull requests.
 
-- **App UI in German** (String Catalog `Localizable.xcstrings`, permission prompts in `InfoPlist.xcstrings`); follows the device language.
-- **Language setting** (Settings → Voice & Speech → Language: Deutsch / English, default = device language) drives Apple speech recognition, Apple TTS and Claude's reply language.
-- **Claude replies in that language:** every message carries `lang` (e.g. `de-DE`); the channel server passes it on as a `lang` attribute and instructs Claude to answer in it. Fallback: `VISIONCLAUDE_LANGUAGE` (default `en-US`).
-- **Linux/Docker deployment** of channel mode on a home server, plus `wss`/`https` when the port is 443 (TLS reverse proxy): see [`ClaudeVision/deploy/README.md`](ClaudeVision/deploy/README.md).
-- Meta Wearables DAT SDK pinned to `0.5.0`: 0.6+ renamed/changed the stream API the app uses.
+### What v2 adds
+
+- **Language selection** (Settings → Voice & Speech → Language, default = device language). It drives
+  speech recognition, Apple TTS and Claude's reply language: every message carries `lang` (e.g. `de-DE`),
+  and the channel server tells Claude to answer in it. Server fallback: `VISIONCLAUDE_LANGUAGE`.
+- **German app** (String Catalogs for the UI and the permission prompts), ready for more languages.
+- **Model selection in the app** (Settings → Claude Model: Sonnet, Opus, Haiku). The server switches the
+  running Claude Code session live and keeps the choice across restarts (`POST /config/model`).
+- **Run it on a home server:** Docker image for channel mode (Claude Code in tmux, restart loop,
+  health check that reports when Claude Code waits for input). See
+  [`ClaudeVision/deploy/README.md`](ClaudeVision/deploy/README.md).
+- **TLS:** port 443 makes the app use `https`/`wss`, so it works behind a reverse proxy with a certificate.
+- **Meta Wearables SDK 1.2.0:** Ray-Ban Meta Gen 3 and Oakley Meta HSTN; leaving `META_APP_ID` empty
+  uses Meta's Developer Mode, no app registration needed for testing.
+- **Android app** (phone camera) in [`ClaudeVision/android`](ClaudeVision/android).
+- **Security fixes:** `/token` only for loopback peers, no AppleScript injection in `/send-sms`, safe
+  file names, no committed local config, Gateway Mode bound to localhost without an API key.
+
+### Merged from the original repository
+
+| Original PR | Author | In v2 |
+|---|---|---|
+| [#6](https://github.com/mrdulasolutions/visionclaude/pull/6) Security fixes in the channel server | @dylancaponi | merged |
+| [#7](https://github.com/mrdulasolutions/visionclaude/pull/7) Android app | @Ledzz | merged |
+| [#8](https://github.com/mrdulasolutions/visionclaude/pull/8) Remove local config, Gateway only local | @Se9uencer | merged |
+| [#12](https://github.com/mrdulasolutions/visionclaude/pull/12) Meta Wearables SDK 1.2.0, Oakley Meta HSTN | @ashikchettri | merged |
+| [#10](https://github.com/mrdulasolutions/visionclaude/pull/10) Meta Wearables SDK 1.1.1 (Ray-Ban Gen 3) | @rafcopy | superseded by #12 |
+| [#11](https://github.com/mrdulasolutions/visionclaude/pull/11) PWA client with TTS | @Rudson-Oliveira | not merged: forwards every message to an external service by default, `/tts` without token |
+
+### Roadmap
+
+- **Meta Ray-Ban Display:** show Claude's replies on the in-lens display.
+- **Gesture control with the Meta Neural Band:** start/stop listening, interrupt, take a photo, switch mode.
+- More languages, and picking the model per vision mode.
 
 ## Quick Start (5 minutes)
 
