@@ -780,7 +780,7 @@ show_summary() {
     echo -e "    ${DIM}• iMessage setup info from Mac dashboard${RESET}"
     echo ""
     echo -e "  ${GRAY}─────────────────────────────────────────────────────────${RESET}"
-    echo -e "  ${DIM}  Built by ${LIGHT_ORANGE}@mrdulasolutions${RESET}  ${DIM}•${RESET}  ${DIM}${CYAN}github.com/mrdulasolutions/visionclaude${RESET}"
+    echo -e "  ${DIM}  Built by ${LIGHT_ORANGE}@mrdulasolutions${RESET}  ${DIM}•${RESET}  ${DIM}${CYAN}github.com/weisser-dev/visionclaude-v2${RESET}"
     echo -e "  ${DIM}  Not affiliated with or endorsed by Anthropic, Meta, or ElevenLabs.${RESET}"
     echo -e "  ${GRAY}─────────────────────────────────────────────────────────${RESET}"
     echo ""

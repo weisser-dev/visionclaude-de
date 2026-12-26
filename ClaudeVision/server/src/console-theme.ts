@@ -57,7 +57,7 @@ export function showBanner(): void {
     `${GRAY}   ─────────────────────────────────────────────${RESET}`,
     `${WHITE}    Let Claude see the world through your eyes${RESET}`,
     `${GRAY}   ─────────────────────────────────────────────${RESET}`,
-    `${DIM}         github.com/mrdulasolutions/visionclaude${RESET}`,
+    `${DIM}         github.com/weisser-dev/visionclaude-v2${RESET}`,
     "",
   ];
 

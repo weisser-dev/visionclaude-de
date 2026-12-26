@@ -1,6 +1,6 @@
 # VisionClaude for Android
 
-An Android version of the [VisionClaude](https://github.com/mrdulasolutions/visionclaude) iPhone app. Point the phone's camera at something, talk, and Claude Code on your Mac sees the frame and answers out loud, with all your MCP tools and skills.
+An Android version of the [VisionClaude](https://github.com/weisser-dev/visionclaude-v2) iPhone app. Point the phone's camera at something, talk, and Claude Code on your Mac sees the frame and answers out loud, with all your MCP tools and skills.
 
 The app talks to the same channel server as the iPhone app (`ClaudeVision/channel/server.ts`). Nothing changes on the Mac.
 

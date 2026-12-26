@@ -7,8 +7,8 @@ Thanks for your interest in contributing to VisionClaude! This guide will help y
 1. **Fork** the repository on GitHub
 2. **Clone** your fork locally:
    ```bash
-   git clone https://github.com/YOUR-USERNAME/visionclaude.git
-   cd visionclaude/ClaudeVision
+   git clone https://github.com/YOUR-USERNAME/visionclaude-v2.git
+   cd visionclaude-v2/ClaudeVision
    ```
 3. **Run the setup** to install dependencies:
    ```bash
