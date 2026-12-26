@@ -1,0 +1,15 @@
+{
+  "name": "visionclaude-v2",
+  "version": "0.1.0",
+  "description": "Set up the VisionClaude v2 channel server for Claude Code: your phone or Meta glasses as Claude's eyes and ears.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "visionclaude": "bin/visionclaude.mjs" },
+  "files": ["bin", "channel", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "prepack": "node scripts/copy-channel.mjs"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/weisser-dev/visionclaude-v2.git", "directory": "packages/visionclaude-cli" },
+  "keywords": ["claude", "claude-code", "mcp", "channel", "meta-glasses", "ray-ban", "vision", "voice"]
+}
