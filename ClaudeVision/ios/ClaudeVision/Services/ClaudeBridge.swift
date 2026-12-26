@@ -119,7 +119,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                 let audioUrl = json["audio_url"] as? String
                 let fullAudioUrl: String?
                 if let audioPath = audioUrl {
-                    fullAudioUrl = "http://\(self.config.gatewayHost):\(self.config.gatewayPort)\(audioPath)"
+                    fullAudioUrl = self.config.baseURL.absoluteString + audioPath
                 } else {
                     fullAudioUrl = nil
                 }
@@ -150,6 +150,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             "id": "ios-\(Date().timeIntervalSince1970)",
             "text": text,
             "source": source,
+            "lang": config.languageCode,
         ]
 
         if let imageData = image {
@@ -170,7 +171,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     /// Upload image via HTTP multipart (for large images, avoids base64 bloat over WS)
     func uploadImage(text: String, image: Data, source: String = "iphone") async throws {
-        let url = URL(string: "http://\(config.gatewayHost):\(config.gatewayPort)/upload")!
+        let url = config.baseURL.appendingPathComponent("upload")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         if !config.channelToken.isEmpty {
@@ -185,6 +186,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             ("id", "ios-\(Date().timeIntervalSince1970)"),
             ("text", text),
             ("source", source),
+            ("lang", config.languageCode),
         ]
         for (key, value) in fields {
             body.append("--\(boundary)\r\n".data(using: .utf8)!)
@@ -287,9 +289,9 @@ enum ClaudeBridgeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidResponse:
-            return "Invalid response from server"
+            return String(localized: "Invalid response from server")
         case .serverError(let code, let message):
-            return "Server error (\(code)): \(message)"
+            return String(localized: "Server error (\(code)): \(message)")
         }
     }
 }

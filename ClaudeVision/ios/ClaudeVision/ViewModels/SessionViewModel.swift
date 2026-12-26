@@ -8,6 +8,16 @@ enum SessionState: String {
     case listening = "Listening"
     case thinking = "Thinking"
     case speaking = "Speaking"
+
+    var label: String {
+        switch self {
+        case .disconnected: return String(localized: "Disconnected")
+        case .idle: return String(localized: "Ready")
+        case .listening: return String(localized: "Listening")
+        case .thinking: return String(localized: "Thinking")
+        case .speaking: return String(localized: "Speaking")
+        }
+    }
 }
 
 @MainActor
@@ -29,6 +39,7 @@ class SessionViewModel: ObservableObject {
             )
             speechManager.setVoice(config.elevenLabsVoiceId)
             speechManager.setPauseThreshold(config.speechPauseThreshold)
+            speechManager.setLanguage(config.languageCode)
             config.save()
         }
     }
@@ -60,6 +71,7 @@ class SessionViewModel: ObservableObject {
         setupBridgeCallbacks()
         setupCodeDetection()
         rayBanManager.startMonitoringRegistration()
+        speechManager.setLanguage(config.languageCode)
         speechManager.configureElevenLabs(
             apiKey: config.elevenLabsAPIKey,
             voiceId: config.elevenLabsVoiceId
@@ -153,7 +165,7 @@ class SessionViewModel: ObservableObject {
     private func handleDetectedCode(_ code: DetectedCode) {
         if modeManager.activeMode.id == "qr_scanner" {
             // In QR Scanner mode: automatically send to Claude
-            let message = "I scanned a \(code.type) code: \(code.value). What is this?"
+            let message = String(localized: "I scanned a \(code.type) code: \(code.value). What is this?")
             Task { await self.sendText(message) }
         } else {
             // In other modes: show a toast notification
@@ -172,13 +184,13 @@ class SessionViewModel: ObservableObject {
     func sendCodeToChat(_ code: DetectedCode) {
         codeToastMessage = nil
         codeToastDetectedCode = nil
-        let message = "I scanned a \(code.type) code: \(code.value). What is this?"
+        let message = String(localized: "I scanned a \(code.type) code: \(code.value). What is this?")
         Task { await self.sendText(message) }
     }
 
     func copyCodeToClipboard(_ code: DetectedCode) {
         UIPasteboard.general.string = code.value
-        codeToastMessage = "Copied!"
+        codeToastMessage = String(localized: "Copied!")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             self?.codeToastMessage = nil
             self?.codeToastDetectedCode = nil
@@ -337,7 +349,7 @@ class SessionViewModel: ObservableObject {
 
         // Prepend mode system prompt as context
         let modeContext = modeManager.activeMode.systemPrompt
-        let fullText = "[Mode: \(modeManager.activeMode.name)] \(modeContext)\n\nUser: \(text)"
+        let fullText = "[Mode: \(modeManager.activeMode.name)] \(modeContext)\n[Reply language: \(config.languageCode)]\n\nUser: \(text)"
 
         // Grab latest frame
         var image: Data?

@@ -19,7 +19,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     // MARK: - State
 
-    @Published var glassesName: String = "Not Connected"
+    @Published var glassesName: String = String(localized: "Not Connected")
     @Published var hasActiveDevice: Bool = false
     @Published var registrationState: String = "unregistered"
     @Published var isRegistered: Bool = false
@@ -95,7 +95,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             try await Wearables.shared.startRegistration()
         } catch {
             print("[RayBan] Registration error: \(error)")
-            connectionStatus = .error("Registration failed: \(error.localizedDescription)")
+            connectionStatus = .error(String(localized: "Registration failed: \(error.localizedDescription)"))
         }
     }
 
@@ -113,7 +113,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
         guard isRegistered else {
             print("[RayBan] Not registered (state: \(currentState)) — starting registration first")
-            connectionStatus = .error("Tap 'Connect Glasses' in Settings to register with Meta AI first")
+            connectionStatus = .error(String(localized: "Tap 'Connect Glasses' in Settings to register with Meta AI first"))
             Task { await register() }
             return
         }
@@ -142,7 +142,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                     self.glassesName = "Ray-Ban Meta"
                     print("[RayBan] Device active")
                 } else {
-                    self.glassesName = "No Device"
+                    self.glassesName = String(localized: "No Device")
                     print("[RayBan] No active device")
                 }
             }
@@ -230,7 +230,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                     print("[RayBan] Session start() returned, state: \(session.state)")
                 } else {
                     print("[RayBan] Camera permission denied by user")
-                    self.connectionStatus = .error("Camera permission denied. Grant in Meta AI app.")
+                    self.connectionStatus = .error(String(localized: "Camera permission denied. Grant in Meta AI app."))
                 }
             } catch {
                 print("[RayBan] Permission error: \(error)")
@@ -255,7 +255,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         connectionStatus = .disconnected
         latestFrame = nil
         latestImage = nil
-        glassesName = "Not Connected"
+        glassesName = String(localized: "Not Connected")
         hasActiveDevice = false
     }
 
@@ -273,15 +273,15 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     private func formatError(_ error: StreamSessionError) -> String {
         switch error {
-        case .deviceNotFound: return "Glasses not found. Power on and open hinges."
-        case .deviceNotConnected: return "Glasses disconnected. Check Bluetooth."
-        case .permissionDenied: return "Camera permission denied. Grant in Meta AI app Settings."
-        case .hingesClosed: return "Open the glasses hinges to stream."
-        case .thermalCritical: return "Glasses overheating. Streaming paused."
-        case .timeout: return "Connection timed out. Try again."
-        case .videoStreamingError: return "Video stream failed. Restart app."
-        case .internalError: return "Internal SDK error. Restart app."
-        @unknown default: return "Unknown glasses error."
+        case .deviceNotFound: return String(localized: "Glasses not found. Power on and open hinges.")
+        case .deviceNotConnected: return String(localized: "Glasses disconnected. Check Bluetooth.")
+        case .permissionDenied: return String(localized: "Camera permission denied. Grant in Meta AI app Settings.")
+        case .hingesClosed: return String(localized: "Open the glasses hinges to stream.")
+        case .thermalCritical: return String(localized: "Glasses overheating. Streaming paused.")
+        case .timeout: return String(localized: "Connection timed out. Try again.")
+        case .videoStreamingError: return String(localized: "Video stream failed. Restart app.")
+        case .internalError: return String(localized: "Internal SDK error. Restart app.")
+        @unknown default: return String(localized: "Unknown glasses error.")
         }
     }
 }

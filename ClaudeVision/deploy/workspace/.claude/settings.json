@@ -1,0 +1,11 @@
+{
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": ["visionclaude"],
+  "permissions": {
+    "allow": [
+      "mcp__visionclaude__reply",
+      "mcp__visionclaude__edit_message",
+      "Read(~/.claude/channels/visionclaude/**)"
+    ]
+  }
+}

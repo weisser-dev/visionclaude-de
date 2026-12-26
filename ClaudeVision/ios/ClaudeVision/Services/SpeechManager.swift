@@ -15,16 +15,16 @@ struct ElevenLabsVoice: Identifiable, Codable, Hashable {
     }
 
     static let allVoices: [ElevenLabsVoice] = [
-        ElevenLabsVoice(id: "21m00Tcm4TlvDq8ikWAM", name: "Rachel", description: "Calm & warm", gender: "female"),
-        ElevenLabsVoice(id: "29vD33N1CtxCmqQRPOHJ", name: "Drew", description: "Well-rounded", gender: "male"),
-        ElevenLabsVoice(id: "2EiwWnXFnvU5JabPnv8n", name: "Clyde", description: "Deep & strong", gender: "male"),
-        ElevenLabsVoice(id: "5Q0t7uMcjvnagumLfvZi", name: "Paul", description: "Ground news", gender: "male"),
-        ElevenLabsVoice(id: "AZnzlk1XvdvUeBnXmlld", name: "Domi", description: "Assertive", gender: "female"),
-        ElevenLabsVoice(id: "CYw3kZ02Hs0563khs1Fj", name: "Dave", description: "British conversational", gender: "male"),
-        ElevenLabsVoice(id: "D38z5RcWu1voky8WS1ja", name: "Fin", description: "Irish", gender: "male"),
-        ElevenLabsVoice(id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", description: "Soft & young", gender: "female"),
-        ElevenLabsVoice(id: "ErXwobaYiN019PkySvjV", name: "Antoni", description: "Well-rounded", gender: "male"),
-        ElevenLabsVoice(id: "MF3mGyEYCl7XYWbV9V6O", name: "Elli", description: "Young & emotional", gender: "female"),
+        ElevenLabsVoice(id: "21m00Tcm4TlvDq8ikWAM", name: "Rachel", description: String(localized: "Calm & warm"), gender: "female"),
+        ElevenLabsVoice(id: "29vD33N1CtxCmqQRPOHJ", name: "Drew", description: String(localized: "Well-rounded"), gender: "male"),
+        ElevenLabsVoice(id: "2EiwWnXFnvU5JabPnv8n", name: "Clyde", description: String(localized: "Deep & strong"), gender: "male"),
+        ElevenLabsVoice(id: "5Q0t7uMcjvnagumLfvZi", name: "Paul", description: String(localized: "Ground news"), gender: "male"),
+        ElevenLabsVoice(id: "AZnzlk1XvdvUeBnXmlld", name: "Domi", description: String(localized: "Assertive"), gender: "female"),
+        ElevenLabsVoice(id: "CYw3kZ02Hs0563khs1Fj", name: "Dave", description: String(localized: "British conversational"), gender: "male"),
+        ElevenLabsVoice(id: "D38z5RcWu1voky8WS1ja", name: "Fin", description: String(localized: "Irish"), gender: "male"),
+        ElevenLabsVoice(id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", description: String(localized: "Soft & young"), gender: "female"),
+        ElevenLabsVoice(id: "ErXwobaYiN019PkySvjV", name: "Antoni", description: String(localized: "Well-rounded"), gender: "male"),
+        ElevenLabsVoice(id: "MF3mGyEYCl7XYWbV9V6O", name: "Elli", description: String(localized: "Young & emotional"), gender: "female"),
     ]
 
     static func voice(for id: String) -> ElevenLabsVoice {
@@ -129,7 +129,8 @@ class SpeechManager: NSObject, ObservableObject {
     @Published var isSpeaking: Bool = false
 
     // STT
-    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    private var languageCode = "en-US"
+    private var speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private let audioEngine = AVAudioEngine()
@@ -164,6 +165,14 @@ class SpeechManager: NSObject, ObservableObject {
             elevenLabsClient = nil
             print("[Speech] No ElevenLabs key — using Apple TTS fallback")
         }
+    }
+
+    /// Switch speech recognition and Apple TTS to another language (e.g. "de-DE").
+    func setLanguage(_ code: String) {
+        guard code != languageCode else { return }
+        languageCode = code
+        speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: code))
+        print("[Speech] Language set to \(code) (recognizer available: \(speechRecognizer?.isAvailable ?? false))")
     }
 
     func setVoice(_ voiceId: String) {
@@ -218,7 +227,7 @@ class SpeechManager: NSObject, ObservableObject {
         // Guard against zero-channel format (happens during route transitions)
         guard recordingFormat.channelCount > 0, recordingFormat.sampleRate > 0 else {
             throw NSError(domain: "SpeechManager", code: -1,
-                         userInfo: [NSLocalizedDescriptionKey: "Audio input not ready — try again"])
+                         userInfo: [NSLocalizedDescriptionKey: String(localized: "Audio input not ready — try again")])
         }
 
         inputNode.installTap(onBus: 0, bufferSize: 4096, format: recordingFormat) { [weak self] buffer, _ in
@@ -348,11 +357,11 @@ class SpeechManager: NSObject, ObservableObject {
 
     private func speakWithApple(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        utterance.voice = AVSpeechSynthesisVoice(language: languageCode)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate
 
         if let premiumVoice = AVSpeechSynthesisVoice.speechVoices().first(where: {
-            $0.language == "en-US" && $0.quality == .enhanced
+            $0.language == self.languageCode && $0.quality == .enhanced
         }) {
             utterance.voice = premiumVoice
         }
