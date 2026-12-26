@@ -35,6 +35,9 @@ docker exec visionclaude cat /home/claude/.claude/channels/visionclaude/.channel
   beendet sich Claude Code, startet das Startskript es nach 5 s neu.
 - **Nach jedem Neustart** fragt Claude Code wieder nach der Warnung zum Development-Channel.
   Bis sie bestätigt ist, lauscht Port 18790 nicht. Also: `tmux attach`, Enter, `Ctrl-b d`.
+- Der Docker-Healthcheck meldet den Container dann als `unhealthy` und nennt den Grund
+  (sichtbar in `docker ps` und in Dashboards, die den Health-Status zeigen):
+  `docker inspect visionclaude --format '{{(index .State.Health.Log 0).Output}}'`
 
 ## Sprache
 

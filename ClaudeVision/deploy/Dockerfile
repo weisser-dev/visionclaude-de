@@ -19,8 +19,11 @@ RUN cd /app/channel && su claude -c "bun install --no-summary --frozen-lockfile 
 
 COPY --chown=claude:claude deploy/workspace /visionclaude
 COPY deploy/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY deploy/healthcheck.sh /usr/local/bin/healthcheck.sh
 
 USER claude
 WORKDIR /visionclaude
 ENV VISIONCLAUDE_NO_BROWSER=1 TERM=xterm-256color
+# unhealthy (with reason) while Claude Code waits for the dev-channel confirmation
+HEALTHCHECK --interval=60s --timeout=10s --start-period=90s --retries=2 CMD ["/usr/local/bin/healthcheck.sh"]
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
