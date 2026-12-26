@@ -43,7 +43,13 @@ function readModel(): ModelAlias | null {
     return (MODELS as readonly string[]).includes(m) ? m as ModelAlias : null
   } catch { return null }
 }
-let currentModel: ModelAlias | null = readModel() ?? ((MODELS as readonly string[]).includes(process.env.VISIONCLAUDE_MODEL ?? '') ? process.env.VISIONCLAUDE_MODEL as ModelAlias : null)
+// Without a choice from the app: VISIONCLAUDE_MODEL, else "model" from the workspace's .claude/settings.json
+function defaultModel(): ModelAlias | null {
+  const candidates = [process.env.VISIONCLAUDE_MODEL]
+  try { candidates.push(JSON.parse(readFileSync(join(process.cwd(), '.claude', 'settings.json'), 'utf8')).model) } catch {}
+  return (candidates.find(m => (MODELS as readonly string[]).includes(m ?? '')) as ModelAlias | undefined) ?? null
+}
+let currentModel: ModelAlias | null = readModel() ?? defaultModel()
 
 // Switch the running Claude Code session: when it runs inside tmux (Docker deploy), type
 // "/model <alias>" into its pane. Claude Code queues it if a turn is in progress.
