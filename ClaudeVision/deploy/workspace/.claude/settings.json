@@ -1,6 +1,9 @@
 {
+  "model": "sonnet",
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["visionclaude"],
+  "enabledMcpjsonServers": [
+    "visionclaude"
+  ],
   "permissions": {
     "allow": [
       "mcp__visionclaude__reply",
