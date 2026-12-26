@@ -55,8 +55,8 @@ iPhone/Glasses  ──→  Channel Plugin  ──→  Claude Code (Opus)
 ### Step 1: Clone and Setup
 
 ```bash
-git clone https://github.com/mrdulasolutions/visionclaude.git
-cd visionclaude/ClaudeVision
+git clone https://github.com/weisser-dev/visionclaude-v2.git
+cd visionclaude-v2/ClaudeVision
 ./setup.sh
 ```
 
@@ -75,7 +75,7 @@ Add VisionClaude as an MCP server in your project's `.mcp.json`:
   "mcpServers": {
     "visionclaude": {
       "command": "bun",
-      "args": ["run", "/path/to/visionclaude/ClaudeVision/channel/server.ts"]
+      "args": ["run", "/path/to/visionclaude-v2/ClaudeVision/channel/server.ts"]
     }
   }
 }
