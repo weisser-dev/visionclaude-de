@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import UIKit
+import MediaPlayer
 
 enum SessionState: String {
     case disconnected = "Disconnected"
@@ -79,6 +80,7 @@ class SessionViewModel: ObservableObject {
         setupBindings()
         setupBridgeCallbacks()
         setupCodeDetection()
+        setupRemoteCommands()
         rayBanManager.startMonitoringRegistration()
         speechManager.setLanguage(config.languageCode)
         speechManager.configureElevenLabs(
@@ -125,8 +127,8 @@ class SessionViewModel: ObservableObject {
                 guard let self, self.isProcessing else { return }
                 self.stopWaitingForReply()
                 self.state = .idle
-                self.errorMessage = "The connection to your Mac dropped. Ask again once it reconnects."
-                self.speechManager.speak("I lost the connection to your Mac. Please ask again in a moment.")
+                self.errorMessage = String(localized: "The connection to the server dropped. Ask again once it reconnects.")
+                self.speechManager.speak(String(localized: "I lost the connection to the server. Please ask again in a moment."))
             }
             .store(in: &cancellables)
 
@@ -328,6 +330,30 @@ class SessionViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Glasses / headset taps
+
+    /// A tap on the glasses touchpad (or a headset button) arrives as a play/pause media command.
+    /// While Claude speaks it interrupts; otherwise it starts or stops listening.
+    private func setupRemoteCommands() {
+        UIApplication.shared.beginReceivingRemoteControlEvents()
+        let center = MPRemoteCommandCenter.shared()
+        for command in [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand] {
+            command.isEnabled = true
+            command.addTarget { [weak self] _ in
+                Task { @MainActor in self?.handleTap() }
+                return .success
+            }
+        }
+    }
+
+    func handleTap() {
+        if speechManager.isSpeaking {
+            interruptSpeaking()
+        } else {
+            toggleListening()
+        }
+    }
+
     // MARK: - Voice
 
     func toggleListening() {
@@ -348,7 +374,7 @@ class SessionViewModel: ObservableObject {
             state = .listening
             errorMessage = nil
         } catch {
-            errorMessage = "Mic: \(error.localizedDescription)"
+            errorMessage = String(localized: "Mic: \(error.localizedDescription)")
         }
     }
 
@@ -392,13 +418,13 @@ class SessionViewModel: ObservableObject {
 
     private func handleUserSpeech(_ text: String) async {
         guard !isProcessing else {
-            errorMessage = "Still waiting for the last answer."
+            errorMessage = String(localized: "Still waiting for the last answer.")
             return
         }
         if bridge.mode == .channel && !bridge.isConnected {
             state = .idle
-            errorMessage = "Not connected to your Mac, so that question wasn't sent."
-            speechManager.speak("I'm not connected to your Mac, so that wasn't sent.")
+            errorMessage = String(localized: "Not connected to the server, so that question wasn't sent.")
+            speechManager.speak(String(localized: "I'm not connected to the server, so that wasn't sent."))
             return
         }
         isProcessing = true
@@ -470,9 +496,9 @@ class SessionViewModel: ObservableObject {
             print("[Session] No reply after \(Int(Self.replyTimeout))s, accepting questions again")
             self.stopWaitingForReply()
             // A late answer is still shown and spoken
-            self.errorMessage = "No answer yet. Check whether Claude needs your approval on the Mac, or ask again."
+            self.errorMessage = String(localized: "No answer yet. Check whether Claude Code needs your approval on the server, or ask again.")
             self.state = .speaking
-            self.speechManager.speak("I haven't had an answer yet. You can ask again.")
+            self.speechManager.speak(String(localized: "I haven't had an answer yet. You can ask again."))
             self.observeSpeechCompletion()
         }
     }

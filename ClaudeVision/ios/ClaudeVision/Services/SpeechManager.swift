@@ -121,16 +121,16 @@ class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
 
 // MARK: - Stop Word
 
-/// Decides whether the user said "stop" while Claude is speaking.
+/// Decides whether the user said "stop" (also German "stopp") while Claude is speaking.
 /// The mic can also hear Claude, so a "stop" right after Claude says the word is ignored.
 struct StopWordDetector {
-    static let word = "stop"
+    static let words: Set<String> = ["stop", "stopp"]
     private static let echoWindow: TimeInterval = 3
     private var heardCount = 0
     private var lastSpokenByClaude: TimeInterval = -.infinity
 
     private static func count(in text: String) -> Int {
-        text.lowercased().split { !$0.isLetter }.filter { $0 == word }.count
+        text.lowercased().split { !$0.isLetter }.filter { words.contains(String($0)) }.count
     }
 
     /// Call with the text Claude is speaking at this moment.
@@ -308,7 +308,7 @@ class SpeechManager: NSObject, ObservableObject {
 
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
-        request.contextualStrings = [StopWordDetector.word]
+        request.contextualStrings = Array(StopWordDetector.words)
         if speechRecognizer?.supportsOnDeviceRecognition == true {
             request.requiresOnDeviceRecognition = true
         }

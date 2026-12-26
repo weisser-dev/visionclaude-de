@@ -669,12 +669,42 @@
         }
       }
     },
+    "I haven't had an answer yet. You can ask again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe noch keine Antwort bekommen. Du kannst noch mal fragen."
+          }
+        }
+      }
+    },
+    "I lost the connection to the server. Please ask again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung zum Server ist weg. Frag bitte gleich noch mal."
+          }
+        }
+      }
+    },
     "I scanned a %@ code: %@. What is this?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ich habe einen %@-Code gescannt: %@. Was ist das?"
+          }
+        }
+      }
+    },
+    "I'm not connected to the server, so that wasn't sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin nicht mit dem Server verbunden, das wurde nicht gesendet."
           }
         }
       }
@@ -859,6 +889,16 @@
         }
       }
     },
+    "Mic: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon: %@"
+          }
+        }
+      }
+    },
     "Mode Name": {
       "localizations": {
         "de": {
@@ -909,6 +949,16 @@
         }
       }
     },
+    "No answer yet. Check whether Claude Code needs your approval on the server, or ask again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Antwort. Prüf, ob Claude Code auf dem Server eine Freigabe braucht, oder frag noch mal."
+          }
+        }
+      }
+    },
     "No camera available on this device": {
       "localizations": {
         "de": {
@@ -935,6 +985,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht registriert"
+          }
+        }
+      }
+    },
+    "Not connected to the server, so that question wasn't sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zum Server, die Frage wurde nicht gesendet."
           }
         }
       }
@@ -1059,6 +1119,16 @@
         }
       }
     },
+    "Read & Translate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen & Übersetzen"
+          }
+        }
+      }
+    },
     "Read the SKU": {
       "localizations": {
         "de": {
@@ -1145,6 +1215,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diesen Sicherungskasten lesen"
+          }
+        }
+      }
+    },
+    "Read this to me": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lies mir das vor"
           }
         }
       }
@@ -1349,6 +1429,16 @@
         }
       }
     },
+    "Still waiting for the last answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte noch auf die letzte Antwort."
+          }
+        }
+      }
+    },
     "Stream: %@": {
       "localizations": {
         "de": {
@@ -1459,12 +1549,32 @@
         }
       }
     },
+    "The connection to the server dropped. Ask again once it reconnects.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung zum Server ist abgebrochen. Frag noch mal, sobald sie wieder steht."
+          }
+        }
+      }
+    },
     "Thinking": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Denkt nach"
+          }
+        }
+      }
+    },
+    "Translate this": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetz das"
           }
         }
       }
@@ -1559,6 +1669,16 @@
         }
       }
     },
+    "What does this sign say?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was steht auf dem Schild?"
+          }
+        }
+      }
+    },
     "What filter size?": {
       "localizations": {
         "de": {
@@ -1645,6 +1765,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Welcher Leitungsquerschnitt?"
+          }
+        }
+      }
+    },
+    "What's on this menu?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was steht auf der Speisekarte?"
           }
         }
       }
