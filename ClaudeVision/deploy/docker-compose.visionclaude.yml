@@ -18,6 +18,8 @@ services:
     environment:
       # Language Claude replies in when a message carries no lang (the app always sends one)
       - VISIONCLAUDE_LANGUAGE=de-DE
+      # 1 = answer the development-channel warning automatically (only for server:visionclaude)
+      - VISIONCLAUDE_AUTO_CONFIRM_DEV_CHANNEL=0
     volumes:
       - ./data/home:/home/claude
     labels:
