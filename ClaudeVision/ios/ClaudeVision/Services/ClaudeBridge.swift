@@ -8,6 +8,8 @@ import AVFoundation
 /// Channel mode is the default and preferred mode.
 class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     @Published var isConnected: Bool = false
+    /// True from the first attempt until the connection stands or the app gives up.
+    @Published var isConnecting: Bool = false
     @Published var mode: ConnectionMode = .channel
 
     enum ConnectionMode: String {
@@ -20,6 +22,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     var onStatus: ((String) -> Void)?
     var onThinking: ((String) -> Void)?
     var onDisconnect: (() -> Void)?
+    var onProblem: ((ConnectionProblem, _ willRetry: Bool) -> Void)?
 
     private var webSocket: URLSessionWebSocketTask?
     private var urlSession: URLSession?
@@ -45,6 +48,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     func connectWebSocket() {
         isManualDisconnect = false
         reconnectAttempts = 0
+        isConnecting = true
         openWebSocket()
     }
 
@@ -75,6 +79,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         reconnectWorkItem = nil
         tearDownSocket()
         isConnected = false
+        isConnecting = false
         onDisconnect?()
     }
 
@@ -111,8 +116,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             case .failure(let error):
                 print("[Bridge] WebSocket receive error: \(error)")
                 DispatchQueue.main.async {
-                    self.isConnected = false
-                    self.attemptReconnect()
+                    self.connectionLost(self.problem(for: task, error: error))
                 }
             }
         }
@@ -131,6 +135,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                 print("[Bridge] Status: \(status)")
                 if status == "connected" {
                     self.isConnected = true
+                    self.isConnecting = false
                     self.reconnectAttempts = 0
                     self.startPingTimer()
                 }
@@ -255,8 +260,23 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     func checkHealth() async throws -> HealthResponse {
         let url = config.healthURL
-        let (data, _) = try await URLSession.shared.data(from: url)
+        let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
+        if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+            throw ConnectionProblem(statusCode: http.statusCode, config: config)
+        }
         return try JSONDecoder().decode(HealthResponse.self, from: data)
+    }
+
+    /// /health is open to everyone, so ask /ws as well: without a WebSocket upgrade the
+    /// server answers 401 for a wrong token and 400 for the right one.
+    func checkToken() async throws {
+        var comps = URLComponents(url: config.wsURL, resolvingAgainstBaseURL: false)!
+        comps.scheme = config.useTLS ? "https" : "http"
+        let request = URLRequest(url: comps.url!, timeoutInterval: 10)
+        let (_, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, http.statusCode != 400 {
+            throw ConnectionProblem(statusCode: http.statusCode, config: config)
+        }
     }
 
     /// Pick the Claude model for the channel session. `applied` is true when the running
@@ -279,6 +299,28 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     }
 
     // MARK: - Reconnection
+
+    /// A refused upgrade carries the server's answer; anything else is a network error.
+    private func problem(for task: URLSessionWebSocketTask, error: Error) -> ConnectionProblem {
+        if let code = (task.response as? HTTPURLResponse)?.statusCode, code != 101 {
+            return ConnectionProblem(statusCode: code, config: config)
+        }
+        return ConnectionProblem(error: error, config: config)
+    }
+
+    private func connectionLost(_ problem: ConnectionProblem) {
+        // Receive-failure and didClose both report the same drop; handle it only once
+        guard reconnectWorkItem == nil, !isManualDisconnect else { return }
+        isConnected = false
+        let willRetry = !problem.needsNewSettings && reconnectAttempts < maxReconnectAttempts
+        isConnecting = willRetry
+        if willRetry {
+            attemptReconnect()
+        } else {
+            tearDownSocket()
+        }
+        onProblem?(problem, willRetry)
+    }
 
     private func attemptReconnect() {
         // Receive-failure and didClose both report the same drop; schedule only once
@@ -318,8 +360,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         print("[Bridge] WebSocket closed: \(closeCode)")
         DispatchQueue.main.async { [weak self] in
             guard let self, webSocketTask === self.webSocket else { return }
-            self.isConnected = false
-            self.attemptReconnect()
+            self.connectionLost(self.problem(for: webSocketTask, error: URLError(.networkConnectionLost)))
         }
     }
 

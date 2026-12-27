@@ -122,6 +122,8 @@ struct ContentView: View {
                 config: $viewModel.config,
                 activeFrameSource: $viewModel.activeFrameSource,
                 isConnected: viewModel.isConnected,
+                isConnecting: viewModel.isConnecting,
+                connectionError: viewModel.connectionError,
                 frameSourceStatus: viewModel.frameSourceStatus,
                 rayBanManager: viewModel.rayBanManager,
                 modeManager: viewModel.modeManager,
@@ -328,7 +330,7 @@ struct ContentView: View {
                 stateIcon
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(stateColor)
-                Text(viewModel.state.label)
+                Text(isConnecting ? String(localized: "Connecting …") : viewModel.state.label)
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -445,7 +447,7 @@ struct ContentView: View {
             Text(error)
                 .font(.caption)
                 .foregroundStyle(.white)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
 
@@ -519,6 +521,8 @@ struct ContentView: View {
                     viewModel.interruptSpeaking()
                 } else if viewModel.isConnected {
                     viewModel.toggleListening()
+                } else if isConnecting {
+                    viewModel.disconnect()
                 } else {
                     Task { await viewModel.connect() }
                 }
@@ -543,7 +547,7 @@ struct ContentView: View {
                         .frame(width: 72, height: 72)
                         .shadow(color: micButtonColor.opacity(0.4), radius: 12, y: 4)
 
-                    if viewModel.isProcessing {
+                    if viewModel.isProcessing || isConnecting {
                         ProgressView()
                             .tint(.white)
                             .scaleEffect(1.1)
@@ -596,7 +600,10 @@ struct ContentView: View {
         }
     }
 
+    private var isConnecting: Bool { viewModel.isConnecting && !viewModel.isConnected }
+
     private var stateColor: Color {
+        if isConnecting { return .yellow }
         switch viewModel.state {
         case .disconnected: return .red
         case .idle: return .green

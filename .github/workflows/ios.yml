@@ -1,0 +1,24 @@
+name: iOS app
+
+on:
+  pull_request:
+    paths: ['ClaudeVision/ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild build -project ClaudeVision/ios/ClaudeVision.xcodeproj -scheme ClaudeVision \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO \
+            | grep -E "error:|warning: .*(ConnectionProblem|ClaudeBridge|Settings)|BUILD|Resolved" 

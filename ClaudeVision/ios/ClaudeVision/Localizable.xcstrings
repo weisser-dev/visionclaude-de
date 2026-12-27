@@ -1841,6 +1841,146 @@
           }
         }
       }
+    },
+    "Connecting …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde …"
+          }
+        }
+      }
+    },
+    "Trying again …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Versuch …"
+          }
+        }
+      }
+    },
+    "Works": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktioniert"
+          }
+        }
+      }
+    },
+    "Server reachable, channel token accepted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server erreichbar, Channel-Token passt."
+          }
+        }
+      }
+    },
+    "The channel token is missing. Enter it in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Channel-Token fehlt. Trage ihn in den Einstellungen ein."
+          }
+        }
+      }
+    },
+    "The server rejected the channel token. Check it in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server lehnt den Channel-Token ab. Prüfe ihn in den Einstellungen."
+          }
+        }
+      }
+    },
+    "%@ answers, but it is not a VisionClaude server. Check host and port.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ antwortet, ist aber kein VisionClaude-Server. Prüfe Host und Port."
+          }
+        }
+      }
+    },
+    "The VisionClaude server is not running (error %lld).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der VisionClaude-Server läuft nicht (Fehler %lld)."
+          }
+        }
+      }
+    },
+    "%@ was not found. Check the host name and your Wi-Fi or VPN.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht gefunden. Prüfe den Hostnamen und dein WLAN oder VPN."
+          }
+        }
+      }
+    },
+    "%@ refuses connections on port %@. Is the server running?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nimmt auf Port %2$@ keine Verbindung an. Läuft der Server?"
+          }
+        }
+      }
+    },
+    "%@ does not answer. Are you in your home network or VPN?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ antwortet nicht. Bist du im Heimnetz oder VPN?"
+          }
+        }
+      }
+    },
+    "Your iPhone is offline.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone ist offline."
+          }
+        }
+      }
+    },
+    "No secure connection to %@. Port 443 needs a valid certificate.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine sichere Verbindung zu %@. Port 443 braucht ein gültiges Zertifikat."
+          }
+        }
+      }
+    },
+    "Connection failed: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung fehlgeschlagen: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
