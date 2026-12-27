@@ -4,13 +4,16 @@ struct SettingsView: View {
     @Binding var config: ClaudeConfig
     @Binding var activeFrameSource: FrameSourceType
     let isConnected: Bool
+    let isConnecting: Bool
+    let connectionError: String?
     let frameSourceStatus: FrameSourceStatus
     let rayBanManager: RayBanManager
     @ObservedObject var modeManager: ModeManager
     let onConnect: () -> Void
     let onConnectGlasses: () -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var testResult: String?
+    @State private var testResult: TestResult?
+    @State private var closeWhenConnected = false
     @State private var isTesting = false
     @State private var showRayBanInstructions = false
     @State private var showAddCustomMode = false
@@ -18,6 +21,11 @@ struct SettingsView: View {
     @State private var pendingModel: String?
     @State private var modelMessage: String?
     @State private var modelError = false
+
+    private struct TestResult {
+        let ok: Bool
+        let message: String
+    }
 
     // Anthropic brand accent
     private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
@@ -53,6 +61,10 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
             .tint(accentColor)
+            // Stay open until the connection stands, so an error is seen where it can be fixed
+            .onChange(of: isConnected) { _, connected in
+                if connected && closeWhenConnected { dismiss() }
+            }
             .sheet(isPresented: $showRayBanInstructions) {
                 RayBanInstructionsView()
             }
@@ -69,12 +81,18 @@ struct SettingsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        testResult = nil
+                        closeWhenConnected = true
                         onConnect()
-                        dismiss()
                     } label: {
-                        Text("Connect")
-                            .fontWeight(.semibold)
+                        if isConnecting && !isConnected {
+                            ProgressView()
+                        } else {
+                            Text("Connect")
+                                .fontWeight(.semibold)
+                        }
                     }
+                    .disabled(isConnecting && !isConnected)
                 }
             }
         }
@@ -97,9 +115,16 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(isConnected ? "Connected" : "Disconnected")
                         .font(.headline)
-                    Text(isConnected ? "Gateway is reachable" : "Tap Connect to establish a session")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if let connectionError, !isConnected {
+                        Text(connectionError)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(isConnected ? "Gateway is reachable" : "Tap Connect to establish a session")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Spacer()
@@ -169,18 +194,25 @@ struct SettingsView: View {
                             .tint(accentColor)
                     } else if let result = testResult {
                         HStack(spacing: 4) {
-                            Image(systemName: result.contains("OK") ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                .foregroundStyle(result.contains("OK") ? .green : .red)
-                            Text(result)
+                            Image(systemName: result.ok ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            Text(result.ok ? "Works" : "Failed")
                                 .font(.caption)
-                                .foregroundStyle(result.contains("OK") ? .green : .red)
                         }
+                        .foregroundStyle(result.ok ? .green : .red)
                     } else {
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.tertiary)
                     }
                 }
+            }
+            .disabled(isTesting)
+
+            if let testResult {
+                Text(testResult.message)
+                    .font(.footnote)
+                    .foregroundStyle(testResult.ok ? .green : .red)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         } header: {
             Label("Gateway Connection", systemImage: "network")
@@ -685,11 +717,12 @@ struct SettingsView: View {
         Task {
             do {
                 let bridge = ClaudeBridge(config: config)
-                let health = try await bridge.checkHealth()
-                testResult = "OK (\(health.status))"
+                _ = try await bridge.checkHealth()
+                try await bridge.checkToken()
+                testResult = TestResult(ok: true, message: String(localized: "Server reachable, channel token accepted."))
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             } catch {
-                testResult = String(localized: "Failed")
+                testResult = TestResult(ok: false, message: ConnectionProblem(error: error, config: config).message)
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
             }
             isTesting = false

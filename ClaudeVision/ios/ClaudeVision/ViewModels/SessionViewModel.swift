@@ -27,6 +27,9 @@ class SessionViewModel: ObservableObject {
     @Published var transcript: [TranscriptMessage] = []
     @Published var currentTranscription: String = ""
     @Published var isConnected: Bool = false
+    @Published var isConnecting: Bool = false
+    /// Why the last attempt failed; shown in Settings until the connection stands.
+    @Published var connectionError: String?
     @Published var errorMessage: String?
     @Published var isProcessing: Bool = false
     @Published var connectionMode: ClaudeBridge.ConnectionMode = .channel
@@ -118,6 +121,10 @@ class SessionViewModel: ObservableObject {
             .receive(on: RunLoop.main)
             .assign(to: &$isConnected)
 
+        bridge.$isConnecting
+            .receive(on: RunLoop.main)
+            .assign(to: &$isConnecting)
+
         // The answer may never arrive if the connection drops, so stop waiting for it
         bridge.$isConnected
             .removeDuplicates()
@@ -175,10 +182,24 @@ class SessionViewModel: ObservableObject {
                 if status == "connected" {
                     self.state = .idle
                     self.errorMessage = nil
+                    self.connectionError = nil
                     try? AudioSessionManager.shared.configureForVoiceChat()
                     if self.activeFrameSource == .rayBan { self.retryGlassesMicRouting() }
                     self.startActiveFrameSource()
                 }
+            }
+        }
+
+        bridge.onProblem = { [weak self] problem, willRetry in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.speechManager.stopListening()
+                self.state = .disconnected
+                self.connectionError = problem.message
+                self.errorMessage = willRetry
+                    ? problem.message + " " + String(localized: "Trying again …")
+                    : problem.message
+                if !willRetry { UINotificationFeedbackGenerator().notificationOccurred(.error) }
             }
         }
 
@@ -241,20 +262,10 @@ class SessionViewModel: ObservableObject {
 
     func connect() async {
         errorMessage = nil
-
-        // Try channel mode first (WebSocket -> Claude Code session)
+        connectionError = nil
+        // Channel mode (WebSocket -> Claude Code session); problems arrive in bridge.onProblem
         bridge.mode = .channel
         bridge.connectWebSocket()
-
-        // Also check health endpoint for status
-        do {
-            let health = try await bridge.checkHealth()
-            if health.status == "ok" {
-                print("[Session] Channel server health OK")
-            }
-        } catch {
-            print("[Session] Health check failed (channel may still connect via WS): \(error.localizedDescription)")
-        }
     }
 
     func disconnect() {
