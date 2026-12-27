@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import java.io.IOException
 import java.util.Base64
+import java.util.Locale
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -93,14 +94,15 @@ class ChannelClientTest {
         assertEquals("Bearer secret-token", handshake.getHeader("Authorization"))
 
         val jpeg = byteArrayOf(-1, -40, -1, 1, 2, 3)
-        assertTrue(client.send("what is this", jpeg, "android"))
+        assertTrue(client.send("what is this", jpeg, "android", "hi-IN"))
         val sent = JSONObject(channel.received.poll(10, TimeUnit.SECONDS)!!)
         assertEquals("what is this", sent.getString("text"))
         assertEquals("android", sent.getString("source"))
+        assertEquals("hi-IN", sent.getString("lang"))
         assertEquals(Base64.getEncoder().encodeToString(jpeg), sent.getString("image"))
         assertTrue(sent.getString("id").startsWith("android-"))
 
-        assertTrue(client.send("text only", null, "android"))
+        assertTrue(client.send("text only", null, "android", "en-US"))
         val textOnly = JSONObject(channel.received.poll(10, TimeUnit.SECONDS)!!)
         assertTrue(!textOnly.has("image"))
 
@@ -152,7 +154,7 @@ class ChannelClientTest {
         server.enqueue(MockResponse().setResponseCode(204))
         val client = ChannelClient(http, direct)
 
-        client.upload(config(), "read this label", byteArrayOf(9, 8, 7), "android")
+        client.upload(config(), "read this label", byteArrayOf(9, 8, 7), "android", "te-IN")
 
         val request = server.takeRequest()
         assertEquals("POST", request.method)
@@ -163,6 +165,7 @@ class ChannelClientTest {
         assertTrue(body.contains("name=\"text\""))
         assertTrue(body.contains("read this label"))
         assertTrue(body.contains("name=\"source\""))
+        assertTrue(body.contains("name=\"lang\"") && body.contains("te-IN"))
         assertTrue(body.contains("android"))
         assertTrue(body.contains("name=\"image\"; filename=\"frame.jpg\""))
         assertTrue(body.contains("Content-Type: image/jpeg"))
@@ -171,7 +174,7 @@ class ChannelClientTest {
     @Test(expected = ChannelClient.UploadNotDeliveredException::class)
     fun `upload fails unless the server answers 204`() {
         server.enqueue(MockResponse().setResponseCode(401))
-        ChannelClient(http, direct).upload(config(), "x", byteArrayOf(1), "android")
+        ChannelClient(http, direct).upload(config(), "x", byteArrayOf(1), "android", "en-US")
     }
 
     @Test
@@ -214,6 +217,13 @@ class ClaudeConfigTest {
         assertEquals("", ClaudeConfig().speechLanguage)
         assertEquals("Русский", SpeechLanguage.nameFor("ru-RU"))
         assertEquals("xx-YY", SpeechLanguage.nameFor("xx-YY"))
+    }
+
+    @Test
+    fun `Claude answers in the picked language, else the phone's`() {
+        assertEquals("te-IN", ClaudeConfig(speechLanguage = "te-IN").replyLanguage(Locale.US))
+        // Android adds the person's regional preferences to the tag; the channel would refuse it.
+        assertEquals("en-IN", ClaudeConfig().replyLanguage(Locale.forLanguageTag("en-IN-u-mu-celsius")))
     }
 
     @Test

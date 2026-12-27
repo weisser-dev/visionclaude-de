@@ -60,7 +60,7 @@ channel protocol, so existing setups keep working, and merges the open community
 - **TLS:** port 443 makes the app use `https`/`wss`, so it works behind a reverse proxy with a certificate.
 - **Meta Wearables SDK 1.2.0:** Ray-Ban Meta Gen 3 and Oakley Meta HSTN; leaving `META_APP_ID` empty
   uses Meta's Developer Mode, no app registration needed for testing.
-- **Android app** (phone camera) in [`ClaudeVision/android`](ClaudeVision/android).
+- **Android app** (phone camera or Ray-Ban Meta glasses) in [`ClaudeVision/android`](ClaudeVision/android).
 - **Security fixes:** `/token` only for loopback peers, no AppleScript injection in `/send-sms`, safe
   file names, no committed local config, Gateway Mode bound to localhost without an API key.
 
@@ -168,7 +168,7 @@ Open the VisionClaude app on your iPhone, go to **Settings**, and enter:
 
 Tap **Connect**. You should see a green status indicator — you're now talking directly to your Claude Code session.
 
-On an Android phone, build and install the app from `ClaudeVision/android` (its README has the steps) and enter the same values. It uses the phone's camera; Ray-Ban glasses aren't supported on Android yet.
+On an Android phone, build and install the app from `ClaudeVision/android` (its README has the steps) and enter the same values. It uses the phone's camera or Ray-Ban Meta glasses.
 
 ### Step 5: Start Talking
 
@@ -349,7 +349,7 @@ ClaudeVision/
 │   │   ├── skill-loader.ts     # SKILL.md auto-discovery
 │   │   └── routes/             # REST endpoints
 │   └── skills/                 # Built-in skills
-├── android/                    # Android app (Kotlin/Compose, phone camera)
+├── android/                    # Android app (Kotlin/Compose, phone camera or glasses)
 ├── ios/                        # iOS app (Swift/SwiftUI)
 │   ├── Models/                 # Config, API types
 │   ├── Services/               # Camera, speech, Ray-Ban, bridge

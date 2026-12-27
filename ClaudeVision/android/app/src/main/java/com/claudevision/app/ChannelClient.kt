@@ -96,13 +96,17 @@ class ChannelClient(
         scheduler.shutdownNow()
     }
 
-    /** Sends a message over the WebSocket, with the frame as base64. False if there is no socket. */
-    fun send(text: String, image: ByteArray?, source: String): Boolean {
+    /**
+     * Sends a message over the WebSocket, with the frame as base64. False if there is no socket.
+     * [lang] is the BCP 47 tag of the language Claude should answer in.
+     */
+    fun send(text: String, image: ByteArray?, source: String, lang: String): Boolean {
         val ws = synchronized(lock) { socket } ?: return false
         val payload = JSONObject()
             .put("id", nextMessageId())
             .put("text", text)
             .put("source", source)
+            .put("lang", lang)
         if (image != null) payload.put("image", Base64.getEncoder().encodeToString(image))
         return ws.send(payload.toString())
     }
@@ -113,13 +117,14 @@ class ChannelClient(
      * (a timeout, a dropped connection) don't say whether Claude got it.
      */
     @Throws(IOException::class)
-    fun upload(config: ClaudeConfig, text: String, image: ByteArray, source: String) {
+    fun upload(config: ClaudeConfig, text: String, image: ByteArray, source: String, lang: String) {
         val url = config.endpoint("/upload") ?: throw UploadNotDeliveredException("No server address")
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("id", nextMessageId())
             .addFormDataPart("text", text)
             .addFormDataPart("source", source)
+            .addFormDataPart("lang", lang)
             .addFormDataPart("image", "frame.jpg", image.toRequestBody(JPEG))
             .build()
         val request = Request.Builder().url(url).withAuth(config).post(body).build()
