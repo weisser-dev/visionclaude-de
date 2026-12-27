@@ -6,9 +6,10 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends tmux git ca-certificates curl unzip procps less \
  && rm -rf /var/lib/apt/lists/*
 
-ENV BUN_INSTALL=/usr/local
-RUN curl -fsSL https://bun.sh/install | bash \
- && npm install -g @anthropic-ai/claude-code \
+# Pinned: a rebuild must not pull new versions (the dialog text the entrypoint matches may change).
+ARG CLAUDE_CODE_VERSION=2.1.358
+ARG BUN_VERSION=1.5.0
+RUN npm install -g "bun@${BUN_VERSION}" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
  && npm cache clean --force
 
 # node image already ships uid 1000 "node"; rename it for clarity

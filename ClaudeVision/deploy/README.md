@@ -33,8 +33,12 @@ docker exec visionclaude cat /home/claude/.claude/channels/visionclaude/.channel
 
 - `restart: unless-stopped` startet den Container nach Absturz oder Docker-Neustart neu;
   beendet sich Claude Code, startet das Startskript es nach 5 s neu.
-- **Nach jedem Neustart** fragt Claude Code wieder nach der Warnung zum Development-Channel.
-  Bis sie bestätigt ist, lauscht Port 18790 nicht. Also: `tmux attach`, Enter, `Ctrl-b d`.
+- **Bei jedem Start** fragt Claude Code nach der Warnung zum Development-Channel. Bis sie bestätigt
+  ist, lauscht Port 18790 nicht. Eine offizielle Einstellung dagegen gibt es nicht.
+  - Automatisch: `VISIONCLAUDE_AUTO_CONFIRM_DEV_CHANNEL=1` setzen. Das Startskript drückt dann Enter,
+    aber nur bei dieser Warnung, nur wenn ausschließlich `server:visionclaude` gelistet ist. Die
+    Schutzabfrage entfällt damit auch für Änderungen am Channel-Code: nur eigenen, geprüften Code bauen.
+  - Von Hand (Standard): `tmux attach`, Enter, `Ctrl-b d`.
 - Der Docker-Healthcheck meldet den Container dann als `unhealthy` und nennt den Grund
   (sichtbar in `docker ps` und in Dashboards, die den Health-Status zeigen):
   `docker inspect visionclaude --format '{{.State.Health.Status}}: {{range .State.Health.Log}}{{.Output}}{{end}}'`
