@@ -69,6 +69,26 @@
         }
       }
     },
+    "Ask about what you see.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag, was du siehst."
+          }
+        }
+      }
+    },
+    "Ask again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nochmal fragen"
+          }
+        }
+      }
+    },
     "Assertive": {
       "localizations": {
         "de": {
@@ -85,6 +105,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Audioeingang nicht bereit – bitte erneut versuchen"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
           }
         }
       }
@@ -215,6 +245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude-Modell"
+          }
+        }
+      }
+    },
+    "Claude is thinking…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude denkt nach …"
           }
         }
       }
@@ -365,6 +405,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beschreib diese Szene"
+          }
+        }
+      }
+    },
+    "Developer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entwickler"
           }
         }
       }
@@ -575,6 +625,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brille"
+          }
+        }
+      }
+    },
+    "Glasses Simulator": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillen-Simulator"
           }
         }
       }
@@ -849,6 +909,16 @@
         }
       }
     },
+    "Listening…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich höre zu …"
+          }
+        }
+      }
+    },
     "Mechanic": {
       "localizations": {
         "de": {
@@ -885,6 +955,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meta Ray-Ban einrichten"
+          }
+        }
+      }
+    },
+    "Meta glasses support is not available in this build.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta-Brillen werden in diesem Build nicht unterstützt."
           }
         }
       }
@@ -935,6 +1015,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neuer eigener Modus"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
           }
         }
       }
@@ -1035,6 +1125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sprechpause"
+          }
+        }
+      }
+    },
+    "Pinch to ask · swipe sideways to change mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch zum Fragen · seitlich wischen für den Modus"
           }
         }
       }
@@ -1389,12 +1489,32 @@
         }
       }
     },
+    "Simulates a Meta Ray-Ban Display with the Meta Wearables SDK mock device: what the app shows on the display, and Neural Band gestures.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simuliert eine Meta Ray-Ban Display mit dem Mock-Gerät der Meta Wearables SDK: was die App im Display zeigt, und die Gesten des Neural Band."
+          }
+        }
+      }
+    },
     "Soft & young": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sanft & jung"
+          }
+        }
+      }
+    },
+    "Something went wrong": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas ist schiefgelaufen"
           }
         }
       }
@@ -1455,6 +1575,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorgeschlagene Sprachbefehle, die in diesem Modus angezeigt werden."
+          }
+        }
+      }
+    },
+    "Switch the camera source to Meta Ray-Ban to connect the app to the simulated glasses.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stell die Kameraquelle auf Meta Ray-Ban, damit sich die App mit der simulierten Brille verbindet."
           }
         }
       }
@@ -1569,12 +1699,62 @@
         }
       }
     },
+    "This is a German menu. The classic choice is the Wiener Schnitzel for 16.50 euros. If you want something vegetarian, take the Käsespätzle for 12.90 euros: egg noodles with melted cheese and fried onions. For dessert there is Apfelstrudel for 6.80 euros or Kaiserschmarrn for 8.40 euros, a torn, caramelised pancake with powdered sugar. Prices include VAT; tipping about ten percent is common.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist eine deutsche Speisekarte. Der Klassiker ist das Wiener Schnitzel für 16,50 Euro. Wenn du etwas Vegetarisches willst, nimm die Käsespätzle für 12,90 Euro: Eierspätzle mit geschmolzenem Käse und Röstzwiebeln. Zum Nachtisch gibt es Apfelstrudel für 6,80 Euro oder Kaiserschmarrn für 8,40 Euro, einen zerrissenen, karamellisierten Pfannkuchen mit Puderzucker. Die Preise sind inklusive Mehrwertsteuer; rund zehn Prozent Trinkgeld sind üblich."
+          }
+        }
+      }
+    },
+    "Touchpad": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchpad"
+          }
+        }
+      }
+    },
     "Translate this": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Übersetz das"
+          }
+        }
+      }
+    },
+    "Try the Meta Ray-Ban Display cards and Neural Band gestures without glasses.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probier die Karten der Meta Ray-Ban Display und die Gesten des Neural Band ohne Brille aus."
+          }
+        }
+      }
+    },
+    "Turn off simulator": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulator ausschalten"
+          }
+        }
+      }
+    },
+    "Turn on simulator": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulator einschalten"
           }
         }
       }

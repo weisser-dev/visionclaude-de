@@ -66,3 +66,5 @@ npm-debug.log*
 # Temporary
 tmp/
 *.tmp
+ClaudeVision/ios/build-sim/
+ClaudeVision/ios/build-rel/

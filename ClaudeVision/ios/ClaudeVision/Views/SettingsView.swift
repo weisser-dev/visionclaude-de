@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var isTesting = false
     @State private var showRayBanInstructions = false
     @State private var showAddCustomMode = false
+    @State private var showGlassesSimulator = false
     @State private var serverModel: String?
     @State private var pendingModel: String?
     @State private var modelMessage: String?
@@ -56,6 +57,20 @@ struct SettingsView: View {
 
                 // -- ElevenLabs --
                 elevenLabsSection
+
+                #if DEBUG
+                Section {
+                    Button {
+                        showGlassesSimulator = true
+                    } label: {
+                        Label("Glasses Simulator", systemImage: "eyeglasses")
+                    }
+                } header: {
+                    Text("Developer")
+                } footer: {
+                    Text("Try the Meta Ray-Ban Display cards and Neural Band gestures without glasses.")
+                }
+                #endif
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Settings")
@@ -68,6 +83,11 @@ struct SettingsView: View {
             .sheet(isPresented: $showRayBanInstructions) {
                 RayBanInstructionsView()
             }
+            #if DEBUG
+            .sheet(isPresented: $showGlassesSimulator) {
+                GlassesSimulatorView()
+            }
+            #endif
             .sheet(isPresented: $showAddCustomMode) {
                 AddCustomModeView(modeManager: modeManager)
             }
